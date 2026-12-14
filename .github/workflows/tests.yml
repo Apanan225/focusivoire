@@ -1,0 +1,20 @@
+name: Library tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,postgres-meta
+      - run: npm ci || npm install
+        working-directory: tests
+      - run: npm test
+        working-directory: tests

@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.firebase/
+firebase-debug.log*
+ui-debug.log*
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+supabase/functions/.local-ca.pem

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Bibliothèque – FocusIvoire</title>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html" aria-current="page">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Bibliothèque</h1>
+<p class="lead">Choisissez un niveau et une matière. Chaque document a été vérifié avant publication.</p>
+<form id="filters" class="filters">
+  <label>Niveau<select name="niveau"></select></label>
+  <label>Matière<select name="matiere"></select></label>
+  <label>Classe<select name="classe"></select></label>
+  <label>Type<select name="type"></select></label>
+</form>
+<div id="chooser"></div>
+<p class="status" id="status" role="status"></p>
+<ul class="doc-list" id="results"></ul>
+<p><button class="cta ghost" id="more" type="button" hidden>Voir plus</button></p>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+</footer>
+<script type="module" src="js/bibliotheque.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "focusivoire-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-force-exit --test-concurrency=1 *.test.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "pdf-lib": "^1.17.1"
+  }
+}

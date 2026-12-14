@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Déposer un document – FocusIvoire</title>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html" aria-current="page">Déposer</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Déposer un document</h1>
+<p class="lead">Partagez un devoir, un examen, un cours ou un corrigé. Il sera vérifié avant d'être publié.</p>
+<form id="upload-form" class="form panel">
+  <label>Titre<input name="title" required minlength="3" maxlength="140" placeholder="Ex. Devoir de maths n°2, Terminale C"></label>
+  <label>Niveau<select name="level" required></select></label>
+  <label>Classe<select name="classe" required></select></label>
+  <label>Matière<select name="subject" required></select></label>
+  <label>Type<select name="kind" required></select></label>
+  <label>Année<input name="year" type="number" required min="1990" max="2100"></label>
+  <label>Établissement<input name="school" maxlength="120"></label>
+  <label>Fichier PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+  <label class="check"><input type="checkbox" name="rights" required> J'ai le droit de partager ce document et il ne contient pas de données personnelles d'autres élèves (nom sur une copie notée, téléphone…).</label>
+  <button class="cta" type="submit">Envoyer pour vérification</button>
+  <progress id="progress" max="100" value="0" hidden></progress>
+</form>
+<p class="status" id="status" role="status"></p>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+</footer>
+<script type="module" src="js/deposer.js"></script>
+</body>
+</html>
