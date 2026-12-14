@@ -1,5 +1,5 @@
 import { sb, requireProfile, esc, formatDate, errorText } from "./app.js";
-import { LEVELS, KINDS, classeLabel } from "./catalog.js";
+import { LEVELS, KINDS, classeLabel, subjectIcon } from "./catalog.js";
 
 const PAGE = 20;
 const form = document.getElementById("filters");
@@ -37,9 +37,11 @@ form.addEventListener("change", (e) => {
 // Without a level and subject, show the same chooser as niveaux.html.
 function showChooser() {
   document.getElementById("chooser").innerHTML = Object.entries(LEVELS).map(([k, v]) => `
+    <section class="level">
     <h2>${esc(v.label)}</h2>
-    <div>${Object.entries(v.subjects).map(([s, label]) =>
-      `<a class="tag" href="bibliotheque.html?niveau=${k}&matiere=${s}">${esc(label)}</a>`).join("")}</div>`).join("");
+    <div class="subjects">${Object.entries(v.subjects).map(([s, label]) =>
+      `<a class="subject" href="bibliotheque.html?niveau=${k}&matiere=${s}"><span class="ico" aria-hidden="true">${subjectIcon(s)}</span>${esc(label)}</a>`).join("")}</div>
+    </section>`).join("");
 }
 
 let offset = 0;

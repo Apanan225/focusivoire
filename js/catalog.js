@@ -52,3 +52,21 @@ export function subjectLabel(level, subject) {
 export function classeLabel(level, classe) {
   return LEVELS[level]?.classes[classe] ?? classe;
 }
+
+// Icons shown on the big subject buttons.
+export const SUBJECT_ICONS = {
+  maths: "📐",
+  "physique-chimie": "⚗️",
+  svt: "🌿",
+  francais: "📖",
+  "histoire-geo": "🌍",
+  anglais: "💬",
+  philosophie: "💭",
+  informatique: "💻",
+  economie: "📈",
+  autre: "📚",
+};
+
+export function subjectIcon(subject) {
+  return SUBJECT_ICONS[subject] ?? "📄";
+}
