@@ -122,3 +122,9 @@ progress{width:100%;accent-color:var(--accent)}
 [hidden]{display:none!important}
 .doc-list li{transition:border-color .15s,transform .15s}
 .doc-list li:hover{border-color:var(--accent);transform:translateX(3px)}
+
+/* Legal pages */
+.legal{max-width:780px}
+.legal h2{font-size:1.25rem;margin:32px 0 10px}
+.legal p,.legal li{line-height:1.6}
+.legal ul{padding-left:22px}

@@ -27,7 +27,7 @@
   <label>Année<input name="year" type="number" required min="1990" max="2100"></label>
   <label>Établissement<input name="school" maxlength="120"></label>
   <label>Fichier PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
-  <label class="check"><input type="checkbox" name="rights" required> J'ai le droit de partager ce document et il ne contient pas de données personnelles d'autres élèves (nom sur une copie notée, téléphone…).</label>
+  <label class="check"><input type="checkbox" name="rights" required> <span>J'ai le droit de partager ce document, il ne contient pas de données personnelles d'autres élèves (nom sur une copie notée, téléphone…), et j'accepte les <a href="mentions-legales.html#depot" target="_blank">conditions de dépôt</a>. Je suis seul responsable de ce que j'envoie.</span></label>
   <button class="cta" type="submit">Envoyer pour vérification</button>
   <progress id="progress" max="100" value="0" hidden></progress>
 </form>
@@ -35,6 +35,7 @@
 </main>
 <footer>
   FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a>
 </footer>
 <script type="module" src="js/deposer.js"></script>
 </body>
