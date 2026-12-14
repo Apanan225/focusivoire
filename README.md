@@ -40,15 +40,15 @@ cd tests && npm install && npm test   # règles + parcours complet dans les ému
 
 ## Mise en place sur Firebase (staging puis production)
 
-1. Créez les projets `focusivoire-staging` et `focusivoire-prod` sur https://console.firebase.google.com, passez-les au forfait Blaze (obligatoire pour Storage et les Functions) et fixez une alerte de budget.
+1. Le projet Firebase est `focusivoire-f705f` (base Firestore en `europe-west1`). Il doit être au forfait Blaze (obligatoire pour Storage et les Functions), avec une alerte de budget.
 2. Dans chaque projet : activez Authentication (fournisseurs Google et « Lien par e-mail »), Firestore et Storage. Ajoutez `focusivoire.github.io` dans Authentication > Paramètres > Domaines autorisés.
 3. Créez une application Web et copiez sa configuration dans `js/firebase-config.js`.
-4. Déployez : `firebase deploy --project staging --only firestore,storage,functions`.
-5. Connectez-vous une fois sur le site, puis `node scripts/set-admin.cjs focusivoire-staging votre@adresse` et reconnectez-vous.
+4. Déployez : `firebase deploy --only firestore,storage,functions`.
+5. Connectez-vous une fois sur le site, puis `node scripts/set-admin.cjs focusivoire-f705f votre@adresse` et reconnectez-vous.
 6. Facultatif : une règle de cycle de vie sur le bucket pour supprimer `rejected/` après 30 jours (Google Cloud console > Cloud Storage > bucket > Lifecycle).
-7. Aperçu privé : `firebase hosting:channel:deploy apercu --project staging`.
+7. Aperçu privé : `firebase hosting:channel:deploy apercu`.
 
-Avant de fusionner dans `main` : remplacez la configuration de staging par celle de production dans `js/firebase-config.js`, déployez sur `prod`, puis fusionnez. GitHub Pages sert alors la bibliothèque.
+Avant de fusionner dans `main` : déployez les règles, les index et les functions, puis fusionnez. GitHub Pages sert alors la bibliothèque.
 
 ## Adresse du site
 
