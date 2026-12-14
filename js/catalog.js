@@ -9,9 +9,15 @@ export const LEVELS = {
       "physique-chimie": "Physique-Chimie",
       svt: "SVT",
       francais: "Français",
-      "histoire-geo": "Histoire-Géographie",
-      anglais: "Anglais",
-      philosophie: "Philosophie",
+    },
+  },
+  concours: {
+    label: "Concours",
+    classes: { entree: "Concours d'entrée" },
+    subjects: {
+      inphb: "INPHB",
+      ensea: "ENSEA",
+      esatic: "ESATIC",
     },
   },
   prepa: {
@@ -65,6 +71,9 @@ export const SUBJECT_ICONS = {
   informatique: "💻",
   economie: "📈",
   autre: "📚",
+  inphb: "🏛️",
+  ensea: "📊",
+  esatic: "📡",
 };
 
 export function subjectIcon(subject) {
