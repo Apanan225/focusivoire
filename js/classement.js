@@ -14,23 +14,25 @@ document.getElementById("tiers").innerHTML = TIERS.map((t) =>
 
 const tier = (total) => {
   const t = tierFor(total);
-  return t ? `<span class="tier" title="Rang ${t.name}">${t.icon} ${t.name}</span>` : "";
+  return t ? `<span class="tier" title="Palier ${t.name}">${t.icon} ${t.name}</span>` : "";
 };
 const docs = (n) => plural(n, "document");
 
 function showMe(mine, period) {
   const when = period === "mois" ? "ce mois-ci" : "";
   if (!mine) {
-    me.innerHTML = `<div class="me-card"><div><strong>Vous n'êtes pas encore classé ${when}.</strong>
-      <span class="small">Déposez un document : dès qu'il est publié, vous entrez dans le classement.</span></div></div>`;
+    me.innerHTML = `<div class="me-card"><div><strong>Tu n'es pas encore dans le classement ${when}.</strong>
+      <span class="small">Dépose un document : dès qu'il est publié, tu entres dans le classement.</span></div></div>`;
     return;
   }
   const next = nextTier(mine.total);
   const goal = next
-    ? `Encore ${docs(next.missing)} publiés pour atteindre le rang ${next.icon} ${next.name}.`
-    : "Vous avez atteint le plus haut rang. Bravo !";
-  me.innerHTML = `<div class="me-card"><div class="place">${mine.rang}<sup>${mine.rang === 1 ? "er" : "e"}</sup></div>
-    <div><strong>Votre place ${when}</strong> · ${docs(mine.documents)} ${tier(mine.total)}
+    ? `Encore ${docs(next.missing)} publiés pour devenir ${next.icon} ${next.name}.`
+    : "Tu es au sommet. Respect !";
+  const t = tierFor(mine.total);
+  const month = period === "mois" ? ` · ${docs(mine.documents)} ce mois-ci` : "";
+  me.innerHTML = `<div class="me-card"><div class="place" aria-hidden="true">${t.icon}</div>
+    <div><strong>Tu es ${t.name}</strong> · ${plural(mine.total, "document")} publiés${month}
     <span class="small">${goal}</span></div></div>`;
 }
 
@@ -51,10 +53,9 @@ async function load(period) {
   status.textContent = shown.length ? "" : (period === "mois"
     ? "Aucun document publié ce mois-ci pour l'instant. Soyez le premier !"
     : "Aucun document publié pour l'instant. Soyez le premier !");
-  const medal = ["🥇", "🥈", "🥉"];
   const top = shown.slice(0, 3);
   podium.innerHTML = top.map((r) => `<li class="${r.moi ? "is-me" : ""}">
-    <span class="medal" aria-hidden="true">${medal[r.rang - 1] || r.rang}</span>
+    <span class="medal">${r.rang}</span>
     <strong>${esc(r.nom)}</strong><span class="count">${docs(r.documents)}</span>${tier(r.total)}</li>`).join("");
   list.innerHTML = shown.slice(3).map((r) => `<li class="${r.moi ? "is-me" : ""}">
     <span class="pos">${r.rang}</span><strong>${esc(r.nom)}</strong>${tier(r.total)}<span class="count">${docs(r.documents)}</span></li>`).join("");
