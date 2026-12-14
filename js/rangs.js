@@ -1,10 +1,10 @@
-// Contributor tiers (nouchi names), from the number of published documents (all time).
+// Contributor tiers, from the number of published documents (all time).
 export const TIERS = [
-  { min: 1, name: "Petit môgô", icon: "🌱" },
-  { min: 5, name: "Bramôgô", icon: "🤝" },
-  { min: 10, name: "Garçon", icon: "💪" },
-  { min: 25, name: "Vié père", icon: "🔥" },
-  { min: 50, name: "Le Boss", icon: "👑" },
+  { min: 1, name: "Débutant", icon: "🌱" },
+  { min: 5, name: "Contributeur", icon: "⭐" },
+  { min: 10, name: "Expert", icon: "🚀" },
+  { min: 25, name: "Champion", icon: "🔥" },
+  { min: 50, name: "Légende", icon: "👑" },
 ];
 
 /** The tier reached with `count` published documents, or null below the first one. */

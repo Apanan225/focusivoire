@@ -21,18 +21,18 @@ const docs = (n) => plural(n, "document");
 function showMe(mine, period) {
   const when = period === "mois" ? "ce mois-ci" : "";
   if (!mine) {
-    me.innerHTML = `<div class="me-card"><div><strong>Tu n'es pas encore dans le classement ${when}.</strong>
-      <span class="small">Dépose un document : dès qu'il est publié, tu entres dans le classement.</span></div></div>`;
+    me.innerHTML = `<div class="me-card"><div><strong>Vous n'êtes pas encore dans le classement ${when}.</strong>
+      <span class="small">Déposez un document : dès qu'il est publié, vous entrez dans le classement.</span></div></div>`;
     return;
   }
   const next = nextTier(mine.total);
   const goal = next
     ? `Encore ${docs(next.missing)} publiés pour devenir ${next.icon} ${next.name}.`
-    : "Tu es au sommet. Respect !";
+    : "Vous avez atteint le plus haut palier. Bravo !";
   const t = tierFor(mine.total);
   const month = period === "mois" ? ` · ${docs(mine.documents)} ce mois-ci` : "";
   me.innerHTML = `<div class="me-card"><div class="place" aria-hidden="true">${t.icon}</div>
-    <div><strong>Tu es ${t.name}</strong> · ${plural(mine.total, "document")} publiés${month}
+    <div><strong>Votre palier : ${t.name}</strong> · ${plural(mine.total, "document")} publiés${month}
     <span class="small">${goal}</span></div></div>`;
 }
 
