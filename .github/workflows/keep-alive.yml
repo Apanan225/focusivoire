@@ -1,5 +1,5 @@
 # A free Supabase project is paused after a week without activity.
-# This reads one row a day so the library stays awake.
+# This calls a tiny database function once a day so the library stays awake.
 name: Keep Supabase awake
 on:
   schedule:
@@ -15,4 +15,4 @@ jobs:
           URL=$(sed -n 's/^export const SUPABASE_URL = "\(.*\)";/\1/p' js/supabase-config.js)
           KEY=$(sed -n 's/^export const SUPABASE_KEY = "\(.*\)";/\1/p' js/supabase-config.js)
           case "$URL" in *REMPLACER*) echo "Supabase not configured yet"; exit 0;; esac
-          curl -fsS "$URL/rest/v1/documents?select=id&limit=1" -H "apikey: $KEY" -o /dev/null -w "%{http_code}\n"
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' -w " %{http_code}\n"
