@@ -62,7 +62,8 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     if (!result.ok) return say(`Fichier refusé : ${result.reason}`);
     status.innerHTML = `Merci ! Votre document a été envoyé et sera vérifié avant publication.
-      Suivez son statut dans <a href="compte.html">Mon compte</a>.`;
+      Suivez son statut dans <a href="compte.html">Mon compte</a>.
+      Une fois publié, il comptera pour le <a href="classement.html">classement</a>.`;
   } catch (err) {
     say(errorText(err));
   } finally {

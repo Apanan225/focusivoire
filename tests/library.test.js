@@ -195,6 +195,38 @@ test("search bar: accents ignored, subject names work, only published documents"
   assert.deepStrictEqual(await search(`2025 ${tag}`), [elec, prepa].sort());
 });
 
+test("ranking: published documents only, members only, names and counts only", async () => {
+  const star = await member("Étoile");
+  const small = await member("Petit");
+  const add = (who, over) => admin.from("documents").insert(meta(who, over));
+  const published = (when = new Date()) => ({ status: "published", published_at: when.toISOString() });
+  for (let i = 0; i < 101; i++) await add(star, published());
+  await add(star, published(new Date(Date.now() - 400 * 86400e3)));
+  await add(small, published());
+  await add(small, { status: "rejected" });
+  await add(small, { status: "removed" });
+  await add(small, {});
+
+  const { data: all, error } = await small.sb.rpc("classement", { limite: 1 });
+  if (error) throw error;
+  assert.deepStrictEqual(Object.keys(all[0]).sort(), ["documents", "moi", "nom", "rang", "total"]);
+  assert.deepStrictEqual(all[0], { rang: 1, nom: "Étoile", documents: 102, total: 102, moi: false });
+  const mine = all.find((r) => r.moi);
+  assert.ok(mine, "your own line comes back even below the limit");
+  assert.strictEqual(mine.nom, "Petit");
+  assert.strictEqual(mine.documents, 1, "rejected, removed and pending uploads do not count");
+
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  const { data: recent } = await star.sb.rpc("classement", { depuis: month.toISOString() });
+  const me = recent.find((r) => r.moi);
+  assert.strictEqual(me.documents, 101);
+  assert.strictEqual(me.total, 102);
+
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.ok((await anon.rpc("classement", {})).error, "signed-out visitors are refused");
+  assert.deepStrictEqual((await stranger.sb.rpc("classement", {})).data, [], "no profile, no ranking");
+});
+
 test("only an admin grants roles", async () => {
   await assert.rejects(mod.call("set-role", { email: reader.email, role: "moderator" }), /administrateur/);
   const boss = await member("Ethan", { role: "admin" });

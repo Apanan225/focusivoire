@@ -13,11 +13,20 @@
 <body>
 <header><div class="top">
   <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
-  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html" aria-current="page">Déposer</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html" aria-current="page">Déposer</a><a href="classement.html">Classement</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
 </div></header>
 <main>
 <h1>Déposer un document</h1>
-<p class="lead">Partagez un devoir, un examen, un cours ou un corrigé. Il sera vérifié avant d'être publié.</p>
+<p class="lead">Partagez un devoir, un examen, un cours ou un corrigé. Il sera vérifié avant d'être publié, et chaque document publié vous fait monter dans le <a href="classement.html">classement</a>.</p>
+<div class="note guide">
+  <h2>Avant d'envoyer votre fichier</h2>
+  <ul>
+    <li><strong>Scannez le document en PDF avec une application</strong>, de préférence <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>. Une simple photo n'est pas acceptée.</li>
+    <li><strong>Les écritures doivent être lisibles</strong> : page entière, bien droite, nette et bien éclairée.</li>
+    <li><strong>Gommez les traces de crayon</strong>, les annotations et les brouillons avant de scanner.</li>
+  </ul>
+  <p class="small">Un fichier qui ne respecte pas ces règles sera refusé.</p>
+</div>
 <form id="upload-form" class="form panel">
   <label>Titre<input name="title" required minlength="3" maxlength="140" placeholder="Ex. Devoir de maths n°2, Terminale C"></label>
   <label>Niveau<select name="level" required></select></label>
@@ -27,6 +36,7 @@
   <label>Année<input name="year" type="number" required min="1990" max="2100"></label>
   <label>Établissement<input name="school" maxlength="120"></label>
   <label>Fichier PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+  <label class="check"><input type="checkbox" name="quality" required> <span>Mon fichier est scanné en PDF avec une application, les écritures sont lisibles et les traces de crayon sont gommées.</span></label>
   <label class="check"><input type="checkbox" name="rights" required> <span>J'ai le droit de partager ce document, il ne contient pas de données personnelles d'autres élèves (nom sur une copie notée, téléphone…), et j'accepte les <a href="mentions-legales.html#depot" target="_blank">conditions de dépôt</a>. Je suis seul responsable de ce que j'envoie.</span></label>
   <button class="cta" type="submit">Envoyer pour vérification</button>
   <progress id="progress" max="100" value="0" hidden></progress>
