@@ -1,7 +1,4 @@
-import {
-  collection, query, where, orderBy, limit, startAfter, getDocs,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-import { db, requireProfile, esc, formatDate, errorText } from "./app.js";
+import { sb, requireProfile, esc, formatDate, errorText } from "./app.js";
 import { LEVELS, KINDS, classeLabel } from "./catalog.js";
 
 const PAGE = 20;
@@ -45,34 +42,29 @@ function showChooser() {
       `<a class="tag" href="bibliotheque.html?niveau=${k}&matiere=${s}">${esc(label)}</a>`).join("")}</div>`).join("");
 }
 
-let cursor = null;
+let offset = 0;
 async function loadPage() {
-  const filters = [
-    where("status", "==", "published"),
-    where("level", "==", f.niveau.value),
-    where("subject", "==", f.matiere.value),
-  ];
-  if (f.classe.value) filters.push(where("classe", "==", f.classe.value));
-  if (f.type.value) filters.push(where("kind", "==", f.type.value));
-  const parts = [collection(db, "documents"), ...filters, orderBy("publishedAt", "desc"), limit(PAGE)];
-  if (cursor) parts.push(startAfter(cursor));
-  try {
-    const snap = await getDocs(query(...parts));
-    cursor = snap.docs.at(-1) || cursor;
-    results.insertAdjacentHTML("beforeend", snap.docs.map((d) => {
-      const x = d.data();
-      const bits = [KINDS[x.kind], classeLabel(x.level, x.classe), x.year, x.school,
-        x.pageCount ? `${x.pageCount} p.` : ""].filter(Boolean).map(esc).join(" · ");
-      return `<li><a href="lire.html?doc=${d.id}"><strong>${esc(x.title)}</strong></a>
-        <span class="small">${bits}</span>
-        <span class="small">Partagé par ${esc(x.authorName)} · ${formatDate(x.publishedAt)}</span></li>`;
-    }).join(""));
-    more.hidden = snap.size < PAGE;
-    if (!results.children.length) {
-      status.innerHTML = `Aucun document pour l'instant. <a href="deposer.html">Soyez le premier à en déposer un.</a>`;
-    }
-  } catch (err) {
-    status.textContent = errorText(err);
+  let q = sb.from("documents")
+    .select("id, title, level, classe, subject, kind, year, school, author_name, page_count, published_at")
+    .eq("status", "published").eq("level", f.niveau.value).eq("subject", f.matiere.value);
+  if (f.classe.value) q = q.eq("classe", f.classe.value);
+  if (f.type.value) q = q.eq("kind", f.type.value);
+  const { data, error } = await q.order("published_at", { ascending: false }).range(offset, offset + PAGE - 1);
+  if (error) {
+    status.textContent = errorText(error);
+    return;
+  }
+  offset += data.length;
+  results.insertAdjacentHTML("beforeend", data.map((x) => {
+    const bits = [KINDS[x.kind], classeLabel(x.level, x.classe), x.year, x.school,
+      x.page_count ? `${x.page_count} p.` : ""].filter(Boolean).map(esc).join(" · ");
+    return `<li><a href="lire.html?doc=${x.id}"><strong>${esc(x.title)}</strong></a>
+      <span class="small">${bits}</span>
+      <span class="small">Partagé par ${esc(x.author_name)} · ${formatDate(x.published_at)}</span></li>`;
+  }).join(""));
+  more.hidden = data.length < PAGE;
+  if (!results.children.length) {
+    status.innerHTML = `Aucun document pour l'instant. <a href="deposer.html">Soyez le premier à en déposer un.</a>`;
   }
 }
 

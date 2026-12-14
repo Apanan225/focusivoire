@@ -1,54 +1,49 @@
 # FocusIvoire
 
-Bibliothèque gratuite de sujets scolaires et universitaires. Pages statiques servies par GitHub Pages ; comptes, documents et filigrane gérés par Firebase.
+Bibliothèque gratuite de sujets scolaires et universitaires. Pages statiques servies par GitHub Pages ; comptes, documents et filigrane gérés par Supabase (offre gratuite, sans carte bancaire).
 
 ## Ce qu'il y a dans le dépôt
 
 | Dossier ou fichier | Rôle |
 | --- | --- |
 | `*.html`, `styles.css` | Pages du site. `bibliotheque`, `lire`, `deposer`, `moderation`, `compte`, `connexion` forment la bibliothèque. |
-| `js/` | Code des pages (modules ES, sans étape de compilation). `firebase-config.js` désigne le projet Firebase utilisé. |
-| `functions/` | Cloud Functions : vérification des dépôts, publication, refus, retrait, lecture filigranée, rôles, suppression de compte. |
-| `firestore.rules`, `storage.rules`, `firestore.indexes.json` | Règles de sécurité et index. |
-| `tests/` | Tests des règles et du parcours complet dans les émulateurs Firebase. |
-| `scripts/set-admin.cjs` | Désigne l'administrateur (une seule fois par projet). |
+| `js/` | Code des pages (modules ES, sans étape de compilation). `supabase-config.js` désigne le projet Supabase utilisé. |
+| `supabase/migrations/` | Tables, règles de sécurité (RLS) et dossiers de fichiers. |
+| `supabase/functions/bibliotheque/` | Fonction serveur : vérification des dépôts, publication, refus, retrait, lecture filigranée, rôles, suppression de compte. |
+| `tests/` | Tests du parcours complet et des règles sur un Supabase local. |
+| `.github/workflows/keep-alive.yml` | Interroge la base chaque jour pour éviter la mise en pause d'un projet gratuit. |
 
 ## Fonctionnement
 
 1. **Connexion** : Google ou lien par e-mail. Le premier passage demande nom, établissement et niveau.
-2. **Dépôt** : le document est créé « en attente » et le PDF va dans `incoming/`. Une fonction vérifie que c'est un PDF lisible.
+2. **Dépôt** : le document est créé « en attente », le PDF va dans le dossier `incoming`, puis la fonction vérifie que c'est un PDF lisible (10 Mo maximum).
 3. **Modération** : un modérateur corrige les informations, puis publie ou refuse avec une raison visible par l'auteur.
-4. **Lecture** : le PDF publié n'est jamais envoyé tel quel. La fonction `openDocument` ajoute sur chaque page « Lu par {nom} · {date} » et un identifiant de lecteur, enregistre la lecture, puis la page l'affiche. Limite : 30 ouvertures par heure et par lecteur.
+4. **Lecture** : le PDF publié n'est jamais envoyé tel quel. La fonction ajoute sur chaque page « Lu par {nom} · {date} » et un identifiant de lecteur, enregistre la lecture, puis la page l'affiche. Limite : 30 ouvertures par heure et par lecteur.
 
 ## Travailler en local
 
-Prérequis : Node 22, Java 21+, `npm install -g firebase-tools`.
+Prérequis : Node 22, Docker, le CLI Supabase (`npx supabase`).
 
 ```
-cd functions && npm install && cd ..
-firebase emulators:start --project demo-focusivoire
+npx supabase start
+python3 -m http.server 5000
 ```
 
-Ouvrez http://127.0.0.1:5000 : sur `localhost` les pages utilisent automatiquement les émulateurs. Les e-mails de connexion apparaissent dans l'interface des émulateurs (http://127.0.0.1:4000, onglet Authentication). Pour devenir modérateur en local, ajoutez `{"role":"admin"}` comme custom claims sur votre compte dans cette même interface.
+Ouvrez http://127.0.0.1:5000 : sur `localhost` les pages utilisent automatiquement le Supabase local. Les e-mails de connexion arrivent dans Mailpit (http://127.0.0.1:54324). Pour devenir administrateur en local : `update public.profiles set role = 'admin' where email = '…';` dans la base (port 54322).
 
-Tests :
+Tests : `cd tests && npm install && npm test`.
 
-```
-cd functions && npm test          # filigrane
-cd tests && npm install && npm test   # règles + parcours complet dans les émulateurs
-```
+## Mise en place sur supabase.com
 
-## Mise en place sur Firebase
+1. Créez un compte et un projet gratuit (région Europe). Aucune carte n'est demandée pour l'offre gratuite.
+2. **SQL Editor** : collez et exécutez `supabase/migrations/20261214150000_bibliotheque.sql`.
+3. **Edge Functions** : créez une fonction `bibliotheque` avec les fichiers `index.ts` et `stamp.ts` (ou `npx supabase functions deploy bibliotheque`).
+4. **Authentication > URL Configuration** : Site URL `https://focusivoire.github.io`, et ajoutez `https://focusivoire.github.io/**` aux Redirect URLs.
+5. **Authentication > Providers** : activez Google (identifiants OAuth créés dans Google Cloud Console, gratuit) ; le lien par e-mail est actif par défaut.
+6. Copiez l'URL du projet et la clé publique (publishable / anon) dans `js/supabase-config.js`.
+7. Connectez-vous une fois sur le site, puis dans le SQL Editor : `update public.profiles set role = 'admin' where email = 'votre@adresse';`.
 
-1. Le projet Firebase est `focusivoire-f705f` (base Firestore en `europe-west1`). Il doit être au forfait Blaze (obligatoire pour Storage et les Functions), avec une alerte de budget.
-2. Dans chaque projet : activez Authentication (fournisseurs Google et « Lien par e-mail »), Firestore et Storage. Ajoutez `focusivoire.github.io` dans Authentication > Paramètres > Domaines autorisés.
-3. Créez une application Web et copiez sa configuration dans `js/firebase-config.js`.
-4. Déployez : `firebase deploy --only firestore,storage,functions`.
-5. Connectez-vous une fois sur le site, puis `node scripts/set-admin.cjs focusivoire-f705f votre@adresse` et reconnectez-vous.
-6. Facultatif : une règle de cycle de vie sur le bucket pour supprimer `rejected/` après 30 jours (Google Cloud console > Cloud Storage > bucket > Lifecycle).
-7. Aperçu privé : `firebase hosting:channel:deploy apercu`.
-
-Avant de fusionner dans `main` : déployez les règles, les index et les functions, puis fusionnez. GitHub Pages sert alors la bibliothèque.
+Limites de l'offre gratuite : 1 Go de fichiers, 5 Go téléchargés par mois, mise en pause après 1 semaine sans activité (évitée par `keep-alive.yml`). L'envoi d'e-mails de connexion intégré est limité à quelques messages par heure : la connexion Google est la voie principale.
 
 ## Adresse du site
 

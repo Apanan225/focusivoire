@@ -1,0 +1,194 @@
+// Full library flow against a local Supabase (`supabase start`), Edge Function included.
+// Covers the security rules (tables and files) and the server actions.
+import { test, before } from "node:test";
+import assert from "node:assert";
+import { createClient } from "@supabase/supabase-js";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+
+// Defaults are the fixed demo keys every local Supabase uses; never a real project's.
+const URL = process.env.SUPABASE_URL || "http://127.0.0.1:54321";
+const ANON = process.env.SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0";
+const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
+
+const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+const run = Date.now();
+
+async function member(name, { role, profile = true } = {}) {
+  const email = `${name.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()}-${run}@example.com`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: "secret-123", email_confirm: true });
+  if (error) throw error;
+  const sb = createClient(URL, ANON, { auth: { persistSession: false } });
+  const { error: e2 } = await sb.auth.signInWithPassword({ email, password: "secret-123" });
+  if (e2) throw e2;
+  const uid = data.user.id;
+  if (profile) {
+    const { error: e3 } = await sb.from("profiles").insert({ id: uid, display_name: name, email, school: "", level: "lycee" });
+    if (e3) throw e3;
+  }
+  if (role) await admin.from("profiles").update({ role }).eq("id", uid);
+  const call = async (action, extra = {}) => {
+    const { data, error } = await sb.functions.invoke("bibliotheque", { body: { action, ...extra } });
+    if (error) {
+      const body = await error.context?.json?.().catch(() => ({}));
+      throw new Error(body?.error || error.message);
+    }
+    return data;
+  };
+  return { sb, uid, email, name, call };
+}
+
+async function samplePdf(pages = 2) {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  for (let i = 0; i < pages; i++) pdf.addPage([595, 842]).drawText(`Sujet page ${i + 1}`, { x: 50, y: 780, size: 18, font });
+  return pdf.save();
+}
+
+const meta = (who, over = {}) => ({
+  title: "Bac blanc de maths", level: "lycee", classe: "terminale", subject: "maths", kind: "examen",
+  year: 2025, school: "", author_id: who.uid, author_name: who.name, rights_confirmed: true, ...over,
+});
+
+async function upload(who, bytes) {
+  const { data, error } = await who.sb.from("documents").insert(meta(who)).select("id").single();
+  if (error) throw error;
+  const { error: e2 } = await who.sb.storage.from("incoming")
+    .upload(`${who.uid}/${data.id}.pdf`, bytes, { contentType: "application/pdf" });
+  if (e2) throw e2;
+  return data.id;
+}
+
+const row = async (id) => (await admin.from("documents").select("*").eq("id", id).single()).data;
+
+let author, mod, reader, stranger;
+before(async () => {
+  author = await member("Aya Koné");
+  mod = await member("Modo", { role: "moderator" });
+  reader = await member("Kofi");
+  stranger = await member("SansProfil", { profile: false });
+});
+
+test("profiles: no role self-promotion, no other account, real email", async () => {
+  const { error: e1 } = await reader.sb.from("profiles").update({ role: "admin" }).eq("id", reader.uid);
+  assert.ok(e1, "role column is not writable");
+  await reader.sb.from("profiles").update({ display_name: "Pirate" }).eq("id", author.uid);
+  assert.strictEqual((await admin.from("profiles").select("display_name").eq("id", author.uid).single()).data.display_name, "Aya Koné");
+  const { error: e3 } = await stranger.sb.from("profiles")
+    .insert({ id: stranger.uid, display_name: "X Y", email: "other@example.com", school: "", level: "lycee" });
+  assert.ok(e3, "email must match the account");
+  const { data } = await reader.sb.from("profiles").select("id");
+  assert.deepStrictEqual(data.map((p) => p.id), [reader.uid]);
+});
+
+test("uploads start pending, signed with your own profile name", async () => {
+  const bad = [
+    { status: "published" }, { author_name: "Quelqu'un" }, { author_id: reader.uid },
+    { rights_confirmed: false }, { level: "college" }, { file_ready: true },
+  ];
+  for (const over of bad) {
+    const { error } = await author.sb.from("documents").insert(meta(author, over));
+    assert.ok(error, `refused: ${JSON.stringify(over)}`);
+  }
+  const { error } = await stranger.sb.from("documents").insert(meta({ uid: stranger.uid, name: "SansProfil" }));
+  assert.ok(error, "no profile, no upload");
+});
+
+test("full flow: check, publish, stamped reading, and what stays hidden", async () => {
+  const id = await upload(author, await samplePdf(2));
+  assert.deepStrictEqual(await author.call("check", { docId: id }), { ok: true, pages: 2 });
+
+  // pending: invisible to other readers, not openable, not publishable by a reader
+  assert.strictEqual((await reader.sb.from("documents").select("id").eq("id", id)).data.length, 0);
+  await assert.rejects(reader.call("open", { docId: id }), /indisponible/);
+  await assert.rejects(reader.call("publish", { docId: id }), /modérateurs/);
+  const { error: dl } = await reader.sb.storage.from("incoming").download(`${author.uid}/${id}.pdf`);
+  assert.ok(dl, "another reader can't fetch the upload");
+  const { error: over } = await author.sb.storage.from("incoming")
+    .upload(`${author.uid}/${id}.pdf`, await samplePdf(1), { contentType: "application/pdf", upsert: true });
+  assert.ok(over, "an upload can't be swapped after the check");
+
+  // moderators: see it, can fix metadata, can't touch status directly
+  const { data: seen } = await mod.sb.storage.from("incoming").download(`${author.uid}/${id}.pdf`);
+  assert.ok(seen, "moderator can open the upload");
+  await mod.sb.from("documents").update({ title: "Bac blanc 2025" }).eq("id", id);
+  assert.strictEqual((await row(id)).title, "Bac blanc 2025");
+  const { error: st } = await mod.sb.from("documents").update({ status: "published" }).eq("id", id);
+  assert.ok(st, "status is not writable from a browser");
+
+  await mod.call("publish", { docId: id });
+  const published = await row(id);
+  assert.strictEqual(published.status, "published");
+  assert.ok(published.published_at);
+
+  // listed for members; the clean file is out of reach of every browser
+  assert.strictEqual((await reader.sb.from("documents").select("id").eq("id", id)).data.length, 1);
+  assert.strictEqual((await stranger.sb.from("documents").select("id").eq("id", id)).data.length, 0);
+  for (const who of [reader, author, mod]) {
+    const { error } = await who.sb.storage.from("published").download(`${id}.pdf`);
+    assert.ok(error, `${who.name} can't download published/`);
+  }
+
+  const blob = await reader.call("open", { docId: id });
+  const stamped = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+  assert.strictEqual(stamped.getPageCount(), 2);
+  assert.match(stamped.getSubject(), /^FocusIvoire - lecteur [0-9a-f]{10}$/);
+  const log = (await admin.from("read_log").select("*").eq("document_id", id).eq("reader_id", reader.uid).single()).data;
+  assert.strictEqual(log.opens, 1);
+  const { data: logs, error: logErr } = await mod.sb.from("read_log").select("*");
+  assert.ok(logErr || logs.length === 0, "the read log is hidden from browsers");
+  await assert.rejects(stranger.call("open", { docId: id }), /profil/);
+});
+
+test("a broken file is rejected automatically with a reason", async () => {
+  const id = await upload(author, new TextEncoder().encode("%PDF-1.4 broken"));
+  assert.strictEqual((await author.call("check", { docId: id })).ok, false);
+  const d = await row(id);
+  assert.strictEqual(d.status, "rejected");
+  assert.match(d.reject_reason, /illisible/);
+});
+
+test("moderator rejects with a reason, then takes down a published document", async () => {
+  const r = await upload(author, await samplePdf());
+  await author.call("check", { docId: r });
+  await assert.rejects(mod.call("reject", { docId: r, reason: "" }), /raison/);
+  await mod.call("reject", { docId: r, reason: "Nom d'élève visible" });
+  assert.strictEqual((await row(r)).reject_reason, "Nom d'élève visible");
+
+  const p = await upload(author, await samplePdf());
+  await author.call("check", { docId: p });
+  await mod.call("publish", { docId: p });
+  await mod.call("takedown", { docId: p, reason: "Demande de l'auteur" });
+  assert.strictEqual((await row(p)).status, "removed");
+  const { data: files } = await admin.storage.from("published").list("", { search: p });
+  assert.strictEqual(files.length, 0);
+  await assert.rejects(reader.call("open", { docId: p }), /indisponible/);
+});
+
+test("reading is limited to 30 opens an hour", async () => {
+  const id = await upload(author, await samplePdf(1));
+  await author.call("check", { docId: id });
+  await mod.call("publish", { docId: id });
+  await admin.from("rate_limits").upsert({ user_id: reader.uid, window_start: new Date().toISOString(), count: 30 });
+  await assert.rejects(reader.call("open", { docId: id }), /Trop de lectures/);
+  await admin.from("rate_limits").delete().eq("user_id", reader.uid);
+});
+
+test("only an admin grants roles", async () => {
+  await assert.rejects(mod.call("set-role", { email: reader.email, role: "moderator" }), /administrateur/);
+  const boss = await member("Ethan", { role: "admin" });
+  await boss.call("set-role", { email: reader.email, role: "moderator" });
+  assert.strictEqual((await admin.from("profiles").select("role").eq("id", reader.uid).single()).data.role, "moderator");
+  await boss.call("set-role", { email: reader.email, role: "reader" });
+});
+
+test("delete-account removes the login, the profile and pending uploads", async () => {
+  const leaver = await member("Partant");
+  const id = await upload(leaver, await samplePdf());
+  await leaver.call("delete-account");
+  assert.strictEqual((await admin.from("profiles").select("id").eq("id", leaver.uid)).data.length, 0);
+  assert.strictEqual((await admin.from("documents").select("id").eq("id", id)).data.length, 0);
+  const { data } = await admin.auth.admin.getUserById(leaver.uid);
+  assert.strictEqual(data.user, null);
+});

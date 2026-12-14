@@ -1,76 +1,64 @@
-// Shared setup for the library pages: Firebase, emulators, sign-in guards, small helpers.
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {
-  getAuth, connectAuthEmulator, onAuthStateChanged, signOut,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import {
-  getFirestore, connectFirestoreEmulator, doc, getDoc,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-import { getStorage, connectStorageEmulator } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
-import {
-  getFunctions, connectFunctionsEmulator, httpsCallable,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-functions.js";
-import { firebaseConfig, FUNCTIONS_REGION } from "./firebase-config.js";
+// Shared setup for the library pages: Supabase client, sign-in guards, small helpers.
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js";
 
-// On localhost the pages talk to the Firebase Emulator Suite
-// (firebase emulators:start --project demo-focusivoire).
-export const EMULATED = ["localhost", "127.0.0.1"].includes(location.hostname);
-const config = EMULATED
-  ? { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-focusivoire", storageBucket: "demo-focusivoire.appspot.com", appId: "demo" }
-  : firebaseConfig;
+// On localhost the pages talk to a local Supabase (`supabase start`), with its fixed demo key.
+export const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const url = LOCAL ? "http://127.0.0.1:54321" : SUPABASE_URL;
+const key = LOCAL
+  ? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
+  : SUPABASE_KEY;
 
-export const app = initializeApp(config);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
-export const functions = getFunctions(app, FUNCTIONS_REGION);
-auth.languageCode = "fr";
+export const sb = createClient(url, key, {
+  auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true },
+});
 
-if (EMULATED) {
-  const host = location.hostname;
-  connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
-  connectFirestoreEmulator(db, host, 8080);
-  connectStorageEmulator(storage, host, 9199);
-  connectFunctionsEmulator(functions, host, 5001);
+/** The library's server function: check, publish, reject, takedown, open, set-role, delete-account. */
+export async function call(action, params = {}) {
+  const { data, error } = await sb.functions.invoke("bibliotheque", { body: { action, ...params } });
+  if (error) {
+    const body = await error.context?.json?.().catch(() => null);
+    const err = new Error(body?.error || "Une erreur est survenue. Réessayez.");
+    err.fromServer = Boolean(body?.error);
+    throw err;
+  }
+  return data;
 }
 
-export const call = (name) => httpsCallable(functions, name, { timeout: 120_000 });
-
-/** Resolves once with the signed-in user, or null. */
-export function currentUser() {
-  return new Promise((resolve) => {
-    const stop = onAuthStateChanged(auth, (u) => { stop(); resolve(u); });
-  });
+/** The signed-in user, or null. Also finishes a sign-in coming back from Google or an e-mail link. */
+export async function currentUser() {
+  const { data } = await sb.auth.getSession();
+  return data.session?.user ?? null;
 }
 
-export async function roleOf(user) {
-  if (!user) return "";
-  const t = await user.getIdTokenResult();
-  return t.claims.role || "";
+export async function getProfile(user) {
+  if (!user) return null;
+  const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  return data;
 }
 
 const here = () => location.pathname.split("/").pop() + location.search;
+const never = () => new Promise(() => {}); // the page is navigating away
 
 /** Sends signed-out visitors to the sign-in page, then back here. */
 export async function requireUser() {
   const user = await currentUser();
   if (!user) {
     location.replace(`connexion.html?next=${encodeURIComponent(here())}`);
-    return new Promise(() => {}); // page is navigating away
+    return never();
   }
   return user;
 }
 
-/** Same, and also makes sure the profile the privacy page describes exists. */
+/** Same, and also makes sure the profile (name, school, level) exists. */
 export async function requireProfile() {
   const user = await requireUser();
-  const snap = await getDoc(doc(db, "users", user.uid));
-  if (!snap.exists()) {
+  const profile = await getProfile(user);
+  if (!profile) {
     location.replace(`compte.html?next=${encodeURIComponent(here())}`);
-    return new Promise(() => {}); // page is navigating away
+    return never();
   }
-  const role = await roleOf(user);
-  return { user, profile: snap.data(), role, isMod: role === "moderator" || role === "admin" };
+  return { user, profile, role: profile.role, isMod: ["moderator", "admin"].includes(profile.role) };
 }
 
 export function safeNext(raw, fallback = "bibliotheque.html") {
@@ -79,18 +67,20 @@ export function safeNext(raw, fallback = "bibliotheque.html") {
 }
 
 export async function logout() {
-  await signOut(auth);
+  await sb.auth.signOut();
   location.href = "index.html";
 }
 
 /** Fills the nav links that depend on sign-in state. */
-export async function setupNav() {
+async function setupNav() {
   const user = await currentUser();
   const account = document.getElementById("nav-account");
   const mod = document.getElementById("nav-moderation");
-  if (account) account.textContent = user ? "Mon compte" : "Connexion";
-  if (account) account.href = user ? "compte.html" : "connexion.html";
-  if (mod) mod.hidden = !["moderator", "admin"].includes(await roleOf(user));
+  if (account) {
+    account.textContent = user ? "Mon compte" : "Connexion";
+    account.href = user ? "compte.html" : "connexion.html";
+  }
+  if (mod && user) mod.hidden = !["moderator", "admin"].includes((await getProfile(user))?.role);
 }
 
 export function esc(value) {
@@ -99,24 +89,21 @@ export function esc(value) {
   })[c]);
 }
 
-export function formatDate(ts) {
-  if (!ts) return "";
-  const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+export function formatDate(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
 
-/** Turns a Firebase error into a sentence a reader understands. */
+/** Turns an error into a sentence a reader understands. */
 export function errorText(err) {
-  if (err?.code?.startsWith("functions/") && err.message) return err.message;
-  const map = {
-    "permission-denied": "Action non autorisée.",
-    "unavailable": "Connexion au serveur impossible. Vérifiez votre réseau.",
-    "auth/popup-closed-by-user": "Fenêtre de connexion fermée.",
-    "auth/invalid-email": "Adresse e-mail invalide.",
-    "auth/invalid-action-code": "Ce lien de connexion a expiré. Demandez-en un nouveau.",
-    "storage/unauthorized": "Envoi refusé. Vérifiez que le fichier est un PDF de moins de 15 Mo.",
-  };
-  return map[err?.code] || "Une erreur est survenue. Réessayez.";
+  if (err?.fromServer) return err.message;
+  const msg = String(err?.message || "");
+  if (/rate limit|too many/i.test(msg)) return "Trop de demandes. Patientez quelques minutes.";
+  if (/invalid.*email|email.*invalid/i.test(msg)) return "Adresse e-mail invalide.";
+  if (/fetch|network/i.test(msg)) return "Connexion au serveur impossible. Vérifiez votre réseau.";
+  if (/row-level security|permission|not allowed|unauthorized/i.test(msg)) return "Action non autorisée.";
+  if (/exceeded the maximum allowed size|payload too large/i.test(msg)) return "Le fichier dépasse 10 Mo.";
+  return "Une erreur est survenue. Réessayez.";
 }
 
 setupNav();

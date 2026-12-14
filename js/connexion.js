@@ -1,65 +1,24 @@
-import {
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
-  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { auth, currentUser, safeNext, errorText } from "./app.js";
+import { sb, currentUser, safeNext, errorText } from "./app.js";
 
 const params = new URLSearchParams(location.search);
 const next = safeNext(params.get("next"));
 const status = document.getElementById("status");
 const say = (t) => { status.textContent = t; };
-const done = () => location.replace(next);
+// Where Google or the e-mail link brings the visitor back: this page, which then forwards.
+const back = `${location.origin}${location.pathname}?next=${encodeURIComponent(next)}`;
 
-async function start() {
-  if (await currentUser()) return done();
-  try {
-    if (await getRedirectResult(auth)) return done();
-  } catch (err) { say(errorText(err)); }
-
-  if (isSignInWithEmailLink(auth, location.href)) {
-    const saved = localStorage.getItem("emailForSignIn");
-    if (saved) return finishEmailLink(saved);
-    document.getElementById("signin").hidden = true;
-    document.getElementById("confirm-form").hidden = false;
-  }
-}
-
-async function finishEmailLink(email) {
-  try {
-    say("Connexion en cours…");
-    await signInWithEmailLink(auth, email, location.href);
-    localStorage.removeItem("emailForSignIn");
-    done();
-  } catch (err) { say(errorText(err)); }
-}
+if (params.get("error_description")) say("Le lien a expiré ou a déjà servi. Demandez-en un nouveau.");
+if (await currentUser()) location.replace(next);
 
 document.getElementById("google").addEventListener("click", async () => {
-  const provider = new GoogleAuthProvider();
-  try {
-    await signInWithPopup(auth, provider);
-    done();
-  } catch (err) {
-    if (err.code === "auth/popup-blocked") return signInWithRedirect(auth, provider);
-    say(errorText(err));
-  }
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
+  if (error) say(errorText(error));
 });
 
 document.getElementById("email-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = new FormData(e.target).get("email").trim();
-  try {
-    await sendSignInLinkToEmail(auth, email, {
-      url: `${location.origin}${location.pathname}?next=${encodeURIComponent(next)}`,
-      handleCodeInApp: true,
-    });
-    localStorage.setItem("emailForSignIn", email);
-    say(`Un lien de connexion a été envoyé à ${email}. Ouvrez-le sur cet appareil. Pensez à vérifier les courriers indésirables.`);
-  } catch (err) { say(errorText(err)); }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back } });
+  if (error) return say(errorText(error));
+  say(`Un lien de connexion a été envoyé à ${email}. Ouvrez-le dans ce même navigateur. Pensez à vérifier les courriers indésirables.`);
 });
-
-document.getElementById("confirm-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  finishEmailLink(new FormData(e.target).get("email").trim());
-});
-
-start();

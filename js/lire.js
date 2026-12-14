@@ -1,6 +1,5 @@
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
-import { db, requireProfile, call, esc, errorText } from "./app.js";
+import { sb, requireProfile, call, esc, errorText } from "./app.js";
 import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
@@ -11,45 +10,45 @@ const docId = new URLSearchParams(location.search).get("doc") || "";
 
 await requireProfile();
 
-try {
-  if (!/^[A-Za-z0-9]{20}$/.test(docId)) throw new Error("bad id");
-  const snap = await getDoc(doc(db, "documents", docId));
-  if (!snap.exists() || snap.data().status !== "published") throw new Error("missing");
-  const x = snap.data();
+const { data: x } = /^[0-9a-f-]{36}$/.test(docId)
+  ? await sb.from("documents").select("*").eq("id", docId).eq("status", "published").maybeSingle()
+  : { data: null };
+
+if (!x) {
+  document.getElementById("title").textContent = "Document introuvable";
+  status.textContent = "Ce document n'existe pas ou a été retiré.";
+} else {
   document.title = `${x.title} – FocusIvoire`;
   document.getElementById("title").textContent = x.title;
   document.getElementById("meta").textContent = [KINDS[x.kind], levelLabel(x.level),
     classeLabel(x.level, x.classe), subjectLabel(x.level, x.subject), x.year, x.school,
-    `partagé par ${x.authorName}`].filter(Boolean).join(" · ");
+    `partagé par ${x.author_name}`].filter(Boolean).join(" · ");
   document.getElementById("back").href = `bibliotheque.html?niveau=${x.level}&matiere=${x.subject}`;
-} catch {
-  document.getElementById("title").textContent = "Document introuvable";
-  status.textContent = "Ce document n'existe pas ou a été retiré.";
-  throw new Error("stop");
+  await render();
 }
 
-status.textContent = "Préparation de votre copie filigranée…";
-try {
-  const { data } = await call("openDocument")({ docId });
-  const bytes = Uint8Array.from(atob(data.pdf), (c) => c.charCodeAt(0));
-  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
-  status.textContent = "";
-  for (let n = 1; n <= pdf.numPages; n++) {
-    const page = await pdf.getPage(n);
-    const width = Math.min(pagesEl.clientWidth || 800, 900);
-    const scale = width / page.getViewport({ scale: 1 }).width;
-    const ratio = window.devicePixelRatio || 1;
-    const viewport = page.getViewport({ scale: scale * ratio });
-    const canvas = document.createElement("canvas");
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    canvas.style.width = `${width}px`;
-    canvas.setAttribute("aria-label", `Page ${n} sur ${pdf.numPages}`);
-    pagesEl.appendChild(canvas);
-    await page.render({ canvas, viewport }).promise;
+async function render() {
+  status.textContent = "Préparation de votre copie filigranée…";
+  try {
+    const blob = await call("open", { docId });
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+    status.textContent = "";
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      const width = Math.min(pagesEl.clientWidth || 800, 900);
+      const scale = width / page.getViewport({ scale: 1 }).width;
+      const viewport = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = `${width}px`;
+      canvas.setAttribute("aria-label", `Page ${n} sur ${pdf.numPages}`);
+      pagesEl.appendChild(canvas);
+      await page.render({ canvas, viewport }).promise;
+    }
+  } catch (err) {
+    status.innerHTML = esc(errorText(err));
   }
-} catch (err) {
-  status.innerHTML = esc(errorText(err));
 }
 
 // Discourage casual saving. This is not protection; the watermark is.

@@ -3,12 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --project demo-focusivoire --only auth,firestore,storage,functions 'node --test --test-force-exit --test-concurrency=1 *.test.js'"
+    "test": "node --test --test-force-exit --test-concurrency=1 *.test.js"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^6.0.0",
-    "firebase": "^13.5.0",
-    "firebase-admin": "^13.6.0",
+    "@supabase/supabase-js": "^2.120.0",
     "pdf-lib": "^1.17.1"
   }
 }

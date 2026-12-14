@@ -1,11 +1,7 @@
-import {
-  doc, collection, setDoc, serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-import { ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
-import { db, storage, requireProfile, esc, errorText } from "./app.js";
+import { sb, requireProfile, call, esc, errorText } from "./app.js";
 import { LEVELS, KINDS } from "./catalog.js";
 
-const MAX = 15 * 1024 * 1024;
+const MAX = 10 * 1024 * 1024;
 const form = document.getElementById("upload-form");
 const status = document.getElementById("status");
 const progress = document.getElementById("progress");
@@ -36,14 +32,15 @@ form.addEventListener("submit", async (e) => {
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
     return say("Seuls les fichiers PDF sont acceptés.");
   }
-  if (file.size > MAX) return say("Le fichier dépasse 15 Mo.");
+  if (file.size > MAX) return say("Le fichier dépasse 10 Mo.");
 
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
+  progress.hidden = false;
+  progress.removeAttribute("value"); // indeterminate while sending
   try {
-    // 1. The pending record, then 2. the file under the same id.
-    const docRef = doc(collection(db, "documents"));
-    await setDoc(docRef, {
+    // 1. The pending record, 2. the file under the same id, 3. the server checks it.
+    const { data: doc, error } = await sb.from("documents").insert({
       title: f.title.value.trim(),
       level: f.level.value,
       classe: f.classe.value,
@@ -51,24 +48,25 @@ form.addEventListener("submit", async (e) => {
       kind: f.kind.value,
       year: Number(f.year.value),
       school: f.school.value.trim(),
-      authorUid: user.uid,
-      authorName: profile.displayName,
-      status: "pending",
-      rightsConfirmed: true,
-      createdAt: serverTimestamp(),
-    });
-    progress.hidden = false;
-    const task = uploadBytesResumable(
-      ref(storage, `incoming/${user.uid}/${docRef.id}.pdf`), file, { contentType: "application/pdf" });
-    task.on("state_changed", (s) => { progress.value = (100 * s.bytesTransferred) / s.totalBytes; });
-    await task;
+      author_id: user.id,
+      author_name: profile.display_name,
+      rights_confirmed: true,
+    }).select("id").single();
+    if (error) throw error;
+    say("Envoi du fichier…");
+    const { error: upErr } = await sb.storage.from("incoming")
+      .upload(`${user.id}/${doc.id}.pdf`, file, { contentType: "application/pdf" });
+    if (upErr) throw upErr;
+    say("Vérification du fichier…");
+    const result = await call("check", { docId: doc.id });
     form.reset();
-    progress.hidden = true;
+    if (!result.ok) return say(`Fichier refusé : ${result.reason}`);
     status.innerHTML = `Merci ! Votre document a été envoyé et sera vérifié avant publication.
       Suivez son statut dans <a href="compte.html">Mon compte</a>.`;
   } catch (err) {
     say(errorText(err));
   } finally {
     button.disabled = false;
+    progress.hidden = true;
   }
 });
