@@ -7,7 +7,7 @@
 4. Après une minute, le site s'affiche à l'adresse indiquée dans Pages.
 
 ## Adresse du site
-https://apanan225.github.io/focusivoire/
+https://focusivoire.github.io/
 
 ## Plus tard
 Un nom de domaine peut être relié à GitHub Pages dans Settings > Pages > Custom domain.
