@@ -17,7 +17,11 @@
 </div></header>
 <main>
 <h1>Bibliothèque</h1>
-<p class="lead">Choisissez un niveau et une matière. Chaque document a été vérifié avant publication.</p>
+<p class="lead">Cherchez un sujet par son nom, ou choisissez un niveau et une matière. Chaque document a été vérifié avant publication.</p>
+<form class="search" id="search" role="search" action="bibliotheque.html">
+  <input type="search" name="q" placeholder="Ex. : maths terminale, bac 2023, INPHB…" aria-label="Rechercher un sujet" autocomplete="off" enterkeyhint="search" maxlength="80">
+  <button class="cta" type="submit">Rechercher</button>
+</form>
 <form id="filters" class="filters">
   <label>Niveau<select name="niveau"></select></label>
   <label>Matière<select name="matiere"></select></label>

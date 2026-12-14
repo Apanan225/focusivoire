@@ -4,6 +4,7 @@ import { test, before } from "node:test";
 import assert from "node:assert";
 import { createClient } from "@supabase/supabase-js";
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { wordFilters } from "../js/search.js";
 
 // Defaults are the fixed demo keys every local Supabase uses; never a real project's.
 const URL = process.env.SUPABASE_URL || "http://127.0.0.1:54321";
@@ -173,6 +174,25 @@ test("reading is limited to 30 opens an hour", async () => {
   await admin.from("rate_limits").upsert({ user_id: reader.uid, window_start: new Date().toISOString(), count: 30 });
   await assert.rejects(reader.call("open", { docId: id }), /Trop de lectures/);
   await admin.from("rate_limits").delete().eq("user_id", reader.uid);
+});
+
+test("search bar: accents ignored, subject names work, only published documents", async () => {
+  const tag = `qx${run}`;
+  const add = async (over) => (await admin.from("documents").insert(meta(author, over)).select("id").single()).data.id;
+  const elec = await add({ title: `Sujet d'Électricité ${tag}`, subject: "physique-chimie", status: "published", published_at: new Date().toISOString() });
+  const prepa = await add({ title: `Devoir surveillé ${tag}`, level: "prepa", classe: "prepa1", status: "published", published_at: new Date().toISOString() });
+  await add({ title: `Électricité en attente ${tag}` });
+  const search = async (text) => {
+    let q = reader.sb.from("documents").select("id").eq("status", "published");
+    for (const filter of wordFilters(text)) q = q.or(filter);
+    const { data, error } = await q;
+    if (error) throw error;
+    return data.map((d) => d.id).sort();
+  };
+  assert.deepStrictEqual(await search(`ELECTRICITE ${tag}`), [elec]);
+  assert.deepStrictEqual(await search(`mathématiques ${tag}`), [prepa]);
+  assert.deepStrictEqual(await search(`Prépa ${tag}`), [prepa]);
+  assert.deepStrictEqual(await search(`2025 ${tag}`), [elec, prepa].sort());
 });
 
 test("only an admin grants roles", async () => {

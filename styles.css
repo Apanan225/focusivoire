@@ -99,6 +99,14 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--sun);outli
 button.cta{border:0;cursor:pointer;font:inherit;font-weight:600}
 button.cta:disabled{opacity:.5;cursor:not-allowed}
 .cta.danger{background:transparent;border:1px solid var(--sun);color:var(--sun)}
+.search{display:flex;gap:8px;align-items:center;max-width:640px;margin:0 0 22px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--accent-2);box-shadow:0 0 0 4px rgba(0,198,126,.18)}
+.search::before{content:"";flex:none;width:18px;height:18px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.search input{flex:1;min-width:0;background:transparent;border:0;padding:10px 4px;font-size:1.02rem}
+.search input:focus{outline:none}
+.search input::placeholder{color:var(--muted);opacity:.85}
+.search .cta{margin:0;padding:11px 20px;flex:none}
+@media (max-width:640px){.search{padding-left:14px}.search .cta{padding:11px 14px}}
 .filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:0 0 18px}
 .status{min-height:1.6em;color:var(--brand)}
 .small{color:var(--muted);font-size:.85rem}
