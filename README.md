@@ -41,7 +41,7 @@ Tests : `cd tests && npm install && npm test`.
 4. **Authentication > URL Configuration** : Site URL `https://focusivoire.github.io`, et ajoutez `https://focusivoire.github.io/**` aux Redirect URLs.
 5. **Authentication > Providers** : activez Google (identifiants OAuth créés dans Google Cloud Console, gratuit) ; le lien par e-mail est actif par défaut.
 6. Copiez l'URL du projet et la clé publique (publishable / anon) dans `js/supabase-config.js`.
-7. Connectez-vous une fois sur le site, puis dans le SQL Editor : `update public.profiles set role = 'admin' where email = 'votre@adresse';`.
+7. Dans le SQL Editor : `insert into public.admin_emails values ('votre@adresse');`. Ce compte devient administrateur à sa première connexion (pour un compte déjà créé : `update public.profiles set role = 'admin' where email = 'votre@adresse';`).
 
 Limites de l'offre gratuite : 1 Go de fichiers, 5 Go téléchargés par mois, mise en pause après 1 semaine sans activité (évitée par `keep-alive.yml`). L'envoi d'e-mails de connexion intégré est limité à quelques messages par heure : la connexion Google est la voie principale.
 
