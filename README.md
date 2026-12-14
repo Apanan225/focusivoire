@@ -38,7 +38,7 @@ cd functions && npm test          # filigrane
 cd tests && npm install && npm test   # règles + parcours complet dans les émulateurs
 ```
 
-## Mise en place sur Firebase (staging puis production)
+## Mise en place sur Firebase
 
 1. Le projet Firebase est `focusivoire-f705f` (base Firestore en `europe-west1`). Il doit être au forfait Blaze (obligatoire pour Storage et les Functions), avec une alerte de budget.
 2. Dans chaque projet : activez Authentication (fournisseurs Google et « Lien par e-mail »), Firestore et Storage. Ajoutez `focusivoire.github.io` dans Authentication > Paramètres > Domaines autorisés.
