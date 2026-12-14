@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Mon compte – FocusIvoire</title>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account" aria-current="page">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Mon compte</h1>
+<p class="lead" id="intro">Ces informations servent à créer votre compte et à signer vos dépôts.</p>
+<form id="profile-form" class="form panel" hidden>
+  <label>Adresse e-mail<input type="email" name="email" readonly></label>
+  <label>Nom affiché<input name="displayName" required minlength="2" maxlength="60" autocomplete="name"></label>
+  <p class="small">Ce nom apparaît sur vos dépôts et en filigrane sur les pages que vous lisez.</p>
+  <label>Établissement<input name="school" maxlength="120" autocomplete="organization"></label>
+  <label>Niveau<select name="level" required></select></label>
+  <button class="cta" type="submit">Enregistrer</button>
+</form>
+<p class="status" id="status" role="status"></p>
+<section id="uploads-section" hidden>
+  <h2>Mes dépôts</h2>
+  <div id="uploads"></div>
+  <p><a class="cta ghost" href="deposer.html">Déposer un document</a></p>
+</section>
+<section id="danger" hidden>
+  <h2>Compte</h2>
+  <p><button class="cta ghost" id="logout" type="button">Se déconnecter</button>
+  <button class="cta danger" id="delete" type="button">Supprimer mon compte</button></p>
+  <p class="small">La suppression efface votre profil et vos dépôts en attente. Les documents déjà publiés restent signés de votre nom ; pour les retirer, contactez l'équipe FocusIvoire.</p>
+</section>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+</footer>
+<script type="module" src="js/compte.js"></script>
+</body>
+</html>

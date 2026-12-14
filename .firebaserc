@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "focusivoire-staging",
+    "staging": "focusivoire-staging",
+    "prod": "focusivoire-prod"
+  }
+}

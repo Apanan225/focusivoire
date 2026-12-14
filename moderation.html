@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Modération – FocusIvoire</title>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="moderation.html" id="nav-moderation" hidden aria-current="page">Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Modération</h1>
+<p class="status" id="status" role="status"></p>
+<div id="mod" hidden>
+  <h2>En attente <span id="pending-count" class="tag"></span></h2>
+  <div id="pending"></div>
+  <h2>Publiés récemment</h2>
+  <div id="published"></div>
+  <section id="roles" hidden>
+    <h2>Rôles</h2>
+    <form id="role-form" class="form panel">
+      <label>Adresse e-mail du compte<input type="email" name="email" required></label>
+      <label>Rôle<select name="role"><option value="moderator">Modérateur</option><option value="reader">Lecteur</option><option value="admin">Administrateur</option></select></label>
+      <button class="cta" type="submit">Appliquer</button>
+      <p class="small">La personne doit se reconnecter pour que le changement prenne effet.</p>
+    </form>
+  </section>
+</div>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+</footer>
+<script type="module" src="js/moderation.js"></script>
+</body>
+</html>

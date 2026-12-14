@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Browsers can only drop a new PDF into their own incoming/ folder and read it back.
+// published/ and rejected/ are reached by Cloud Functions only.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isMod() {
+      return request.auth != null
+        && request.auth.token.role is string
+        && request.auth.token.role in ['moderator', 'admin'];
+    }
+
+    match /incoming/{uid}/{fileName} {
+      // fileName is "<Firestore docId>.pdf"; the matching document must be the
+      // uploader's own, still pending. create only: a reviewed file can't be swapped.
+      allow create: if request.auth != null
+        && resource == null
+        && request.auth.uid == uid
+        && fileName.matches('^[A-Za-z0-9]{20}[.]pdf$')
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size < 15 * 1024 * 1024
+        && firestore.get(/databases/(default)/documents/documents/$(fileName.split('[.]')[0])).data.authorUid == uid
+        && firestore.get(/databases/(default)/documents/documents/$(fileName.split('[.]')[0])).data.status == 'pending';
+      allow read: if request.auth != null && (request.auth.uid == uid || isMod());
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
