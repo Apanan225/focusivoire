@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Classement – FocusIvoire</title>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="classement.html" aria-current="page">Classement</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Classement des contributeurs</h1>
+<p class="lead">Chaque document publié vous fait monter. Partagez vos devoirs, examens et cours, aidez les autres élèves et grimpez jusqu'au sommet&nbsp;!</p>
+<div class="tabs" role="tablist" aria-label="Période">
+  <button type="button" role="tab" data-period="mois" aria-selected="true">Ce mois-ci</button>
+  <button type="button" role="tab" data-period="tout" aria-selected="false">Depuis le début</button>
+</div>
+<div id="me"></div>
+<p class="status" id="status" role="status"></p>
+<ol class="podium" id="podium"></ol>
+<ol class="ranking" id="ranking"></ol>
+<section>
+  <h2>Les rangs</h2>
+  <p class="small">Calculés sur tous vos documents publiés depuis le début. Seuls les documents acceptés par la modération comptent.</p>
+  <ul class="tiers" id="tiers"></ul>
+</section>
+<p><a class="cta sun" href="deposer.html">Déposer un document</a></p>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a>
+</footer>
+<script type="module" src="js/classement.js"></script>
+</body>
+</html>
