@@ -16,35 +16,55 @@ function encodable(font: PDFFont, text: string): string {
   return out;
 }
 
+// One large, very light name across the centre of each page (so any crop still shows
+// it, while the text stays readable), plus small straight lines in the top and bottom
+// margins with the date and the reader tag. The old version repeated a long sentence
+// three times on the diagonal, and the copies ran into each other.
 export async function stampPdf(
   bytes: Uint8Array,
   reader: { name: string; date: string; readerTag: string },
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.load(bytes);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const diagonal = encodable(font, `Lu par ${reader.name} · ${reader.date}`);
-  const footer = encodable(
-    font,
-    `FocusIvoire · lecteur ${reader.readerTag} · copie personnelle, ne pas diffuser`,
-  );
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const name = encodable(bold, reader.name);
+  const header = encodable(font, `Copie personnelle de ${reader.name} · ${reader.date}`);
+  const footer = encodable(font, `FocusIvoire · lecteur ${reader.readerTag} · ne pas diffuser`);
+  const grey = rgb(0.4, 0.4, 0.4);
 
   for (const page of pdf.getPages()) {
     const { width, height } = page.getSize();
-    const size = Math.max(12, Math.min(28, width / 22));
-    const textWidth = font.widthOfTextAtSize(diagonal, size);
     const angle = Math.atan2(height, width);
-    for (const t of [0.25, 0.5, 0.75]) {
-      page.drawText(diagonal, {
-        x: width * t - (Math.cos(angle) * textWidth) / 2,
-        y: height * t - (Math.sin(angle) * textWidth) / 2,
-        size,
-        font,
-        color: rgb(0.45, 0.45, 0.45),
-        opacity: 0.18,
-        rotate: degrees((angle * 180) / Math.PI),
-      });
-    }
-    page.drawText(footer, { x: 18, y: 10, size: 7, font, color: rgb(0.35, 0.35, 0.35), opacity: 0.7 });
+    let size = Math.min(72, width / 9);
+    const maxLength = Math.hypot(width, height) * 0.7;
+    while (bold.widthOfTextAtSize(name, size) > maxLength && size > 18) size -= 2;
+    const textWidth = bold.widthOfTextAtSize(name, size);
+    const capHeight = size * 0.7;
+    page.drawText(name, {
+      x: width / 2 - (Math.cos(angle) * textWidth - Math.sin(angle) * capHeight) / 2,
+      y: height / 2 - (Math.sin(angle) * textWidth + Math.cos(angle) * capHeight) / 2,
+      size,
+      font: bold,
+      color: grey,
+      opacity: 0.07,
+      rotate: degrees((angle * 180) / Math.PI),
+    });
+    page.drawText(header, {
+      x: Math.max(12, width - 24 - font.widthOfTextAtSize(header, 8)),
+      y: height - 20,
+      size: 8,
+      font,
+      color: grey,
+      opacity: 0.8,
+    });
+    page.drawText(footer, {
+      x: Math.max(12, (width - font.widthOfTextAtSize(footer, 7)) / 2),
+      y: 12,
+      size: 7,
+      font,
+      color: grey,
+      opacity: 0.8,
+    });
   }
   pdf.setSubject(`FocusIvoire - lecteur ${reader.readerTag}`);
   pdf.setProducer("FocusIvoire");
