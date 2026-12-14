@@ -12,6 +12,8 @@ header{background:rgba(8,51,31,.86);backdrop-filter:blur(10px);-webkit-backdrop-
 nav{display:flex;flex-wrap:wrap;gap:4px}
 nav a{color:var(--muted);text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;transition:background .2s,color .2s}
 nav a:hover,nav a[aria-current="page"]{color:var(--brand);background:var(--accent-soft)}
+/* Phone: logo on one compact row, menu on one row that scrolls sideways */
+@media (max-width:640px){.top{padding:8px 14px 6px;gap:4px}.logo{font-size:1.15rem;gap:8px}.logo img{width:34px;height:34px;border-radius:9px}nav{flex-wrap:nowrap;gap:2px;width:calc(100% + 28px);margin:0 -14px;padding:0 14px 2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent)}nav::-webkit-scrollbar{display:none}nav a{flex:none;white-space:nowrap;padding:6px 12px;font-size:.92rem}}
 main{width:100%;max-width:1100px;margin:0 auto;padding:36px 20px 80px}
 h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,system-ui,sans-serif;color:var(--brand);letter-spacing:-.02em;line-height:1.15}
 h1{font-size:2.4rem;margin:0 0 12px;font-weight:800}
@@ -86,7 +88,7 @@ a.subject:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .band .cta{margin:0;position:relative}
 
 @media (max-width:820px){.hero{grid-template-columns:1fr}.hero-art{display:none}.hero h1{font-size:2.4rem}.band{grid-template-columns:1fr;padding:26px}}
-@media (max-width:640px){h1{font-size:1.9rem}.hero h1{font-size:2.1rem}nav{width:100%}.subjects{grid-template-columns:repeat(2,1fr);gap:10px}a.subject{min-height:116px;padding:16px;font-size:1.02rem}a.subject::after{display:none}}
+@media (max-width:640px){h1{font-size:1.9rem}.hero h1{font-size:2.1rem}.subjects{grid-template-columns:repeat(2,1fr);gap:10px}a.subject{min-height:116px;padding:16px;font-size:1.02rem}a.subject::after{display:none}}
 
 /* Library pages */
 .panel{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:10px;margin:18px 0}
