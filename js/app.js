@@ -83,6 +83,15 @@ async function setupNav() {
   if (mod && user) mod.hidden = !["moderator", "admin"].includes((await getProfile(user))?.role);
 }
 
+/** On a phone the menu scrolls sideways: bring the current page's link into view. */
+function showCurrentNavLink() {
+  const nav = document.querySelector("header nav");
+  const current = nav?.querySelector('a[aria-current="page"]');
+  if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+  const offset = current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+  nav.scrollLeft += offset - (nav.clientWidth - current.offsetWidth) / 2;
+}
+
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -106,4 +115,5 @@ export function errorText(err) {
   return "Une erreur est survenue. Réessayez.";
 }
 
-setupNav();
+showCurrentNavLink();
+setupNav().finally(showCurrentNavLink);
