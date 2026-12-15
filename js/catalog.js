@@ -18,6 +18,7 @@ export const LEVELS = {
       inphb: "INPHB",
       ensea: "ENSEA",
       esatic: "ESATIC",
+      olympiade: "Olympiade",
     },
   },
   prepa: {
@@ -74,6 +75,7 @@ export const SUBJECT_ICONS = {
   inphb: "🏛️",
   ensea: "📊",
   esatic: "📡",
+  olympiade: "🏅",
 };
 
 export function subjectIcon(subject) {
