@@ -98,9 +98,10 @@ async function loadPage() {
   }).join(""));
   more.hidden = data.length < PAGE;
   if (!results.children.length && query) {
-    status.textContent = `Aucun document ne correspond à « ${query} ». Essayez un autre mot, ou choisissez une matière.`;
+    status.innerHTML = `Aucun document ne correspond à « ${esc(query)} ». Essayez un autre mot, ou <a href="demandes.html?details=${encodeURIComponent(query)}">demandez ce sujet</a> aux autres membres.`;
   } else if (!results.children.length) {
-    status.innerHTML = `Aucun document pour l'instant. <a href="deposer.html">Soyez le premier à en déposer un.</a>`;
+    const ask = new URLSearchParams({ niveau: f.niveau.value, matiere: f.matiere.value, classe: f.classe.value, type: f.type.value });
+    status.innerHTML = `Aucun document pour l'instant. <a href="deposer.html">Soyez le premier à en déposer un</a>, ou <a href="demandes.html?${ask}">demandez ce sujet</a>.`;
   }
 }
 

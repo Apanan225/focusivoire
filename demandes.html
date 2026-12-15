@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Sujets demandés – FocusIvoire</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04261A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="FocusIvoire">
+<script src="js/pwa.js" defer></script>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="demandes.html" aria-current="page">Sujets demandés</a><a href="classement.html">Classement</a><a href="probleme.html">Problème de la semaine</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Sujets demandés</h1>
+<p class="lead">Vous cherchez un sujet introuvable dans la <a href="bibliotheque.html">bibliothèque</a>&nbsp;? Demandez-le ici. Si vous avez un des sujets ci-dessous, déposez-le&nbsp;: toute la communauté vous dira merci, et il compte pour le <a href="classement.html">classement</a>.</p>
+
+<section>
+  <h2>Demander un sujet</h2>
+  <form id="ask-form" class="form panel">
+    <label>Niveau<select name="level" required></select></label>
+    <label>Classe<select name="classe" required></select></label>
+    <label>Matière<select name="subject" required></select></label>
+    <label>Type<select name="kind" required></select></label>
+    <label>Année (si vous la connaissez)<input name="year" type="number" min="1990" max="2100" placeholder="Ex. 2019"></label>
+    <label>Précisions (facultatif)<input name="details" maxlength="200" placeholder="Ex. BAC série D, session normale"></label>
+    <button class="cta sun" type="submit">Demander ce sujet</button>
+    <p class="status" id="ask-status" role="status"></p>
+  </form>
+</section>
+
+<section>
+  <h2>Les élèves cherchent</h2>
+  <p class="status" id="status" role="status"></p>
+  <ul class="doc-list demandes" id="open-list"></ul>
+</section>
+
+<section id="found-section" hidden>
+  <h2>✅ Trouvés récemment</h2>
+  <ul class="doc-list demandes" id="found-list"></ul>
+</section>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="hors-ligne.html">Sujets hors connexion</a>
+</footer>
+<script type="module" src="js/demandes.js"></script>
+</body>
+</html>

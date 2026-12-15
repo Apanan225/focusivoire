@@ -1,5 +1,5 @@
 import { sb, requireProfile, call, esc, errorText } from "./app.js";
-import { LEVELS, KINDS } from "./catalog.js";
+import { LEVELS, KINDS, subjectLabel, classeLabel } from "./catalog.js";
 
 const MAX = 10 * 1024 * 1024;
 const form = document.getElementById("upload-form");
@@ -24,6 +24,31 @@ fillDependent();
 f.level.addEventListener("change", fillDependent);
 f.year.value = new Date().getFullYear();
 f.school.value = profile.school || "";
+
+// Coming from "Sujets demandés": the form is prefilled and the request is marked found once published.
+let demandeId = null;
+const askedFor = new URLSearchParams(location.search).get("demande");
+if (askedFor) {
+  const { data } = await sb.rpc("demande_ouverte", { demande: askedFor });
+  const d = data?.[0];
+  const note = document.getElementById("demande-note");
+  if (d) {
+    demandeId = d.id;
+    f.level.value = d.level;
+    fillDependent();
+    f.classe.value = d.classe;
+    f.subject.value = d.subject;
+    f.kind.value = d.kind;
+    if (d.year) f.year.value = d.year;
+    const what = [KINDS[d.kind], subjectLabel(d.level, d.subject), classeLabel(d.level, d.classe), d.year]
+      .filter(Boolean).map(esc).join(" · ");
+    note.innerHTML = `Vous déposez un sujet demandé : <strong>${what}</strong>${d.details ? ` (« ${esc(d.details)} »)` : ""}.
+      Dès qu'il sera publié, les élèves qui le cherchent le verront sur la page <a href="demandes.html">Sujets demandés</a>.`;
+  } else {
+    note.innerHTML = `Ce sujet a déjà été trouvé ou la demande a été retirée. Vous pouvez quand même déposer votre document.`;
+  }
+  note.hidden = false;
+}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -51,6 +76,7 @@ form.addEventListener("submit", async (e) => {
       author_id: user.id,
       author_name: profile.display_name,
       rights_confirmed: true,
+      ...(demandeId ? { demande_id: demandeId } : {}),
     }).select("id").single();
     if (error) throw error;
     say("Envoi du fichier…");

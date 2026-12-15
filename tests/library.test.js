@@ -408,3 +408,70 @@ test("questions and corrigés: members post under their own name, answer, and de
   await admin.from("documents").update({ status: "removed" }).eq("id", id);
   assert.deepStrictEqual((await reader.sb.from("discussions").select("id").eq("document_id", id)).data, []);
 });
+
+test("subject requests: members ask, others join, found once a matching upload is published", async () => {
+  const asker = await member("Demandeur");
+  const helper = await member("Aidant");
+  const fan = await member("Supporter");
+  const ask = async (who, over = {}) => {
+    const { data, error } = await who.sb.rpc("demander", {
+      level: "lycee", classe: "terminale", subject: "maths", kind: "examen", year: 2019, details: "BAC D", ...over,
+    });
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const list = async (who) => {
+    const { data, error } = await who.sb.rpc("demandes_liste");
+    if (error) throw new Error(error.message);
+    return data;
+  };
+
+  const id = await ask(asker);
+  assert.strictEqual(await ask(fan), id, "the same request is joined, not duplicated");
+  assert.strictEqual(await ask(asker), id, "asking again yourself changes nothing");
+  let mine = (await list(asker)).find((r) => r.id === id);
+  assert.deepStrictEqual(
+    { auteur: mine.auteur, soutiens: mine.soutiens, mienne: mine.mienne, statut: mine.statut },
+    { auteur: "Demandeur", soutiens: 1, mienne: true, statut: "ouverte" });
+  assert.ok(!("author_id" in mine) && !("email" in mine), "no ids or e-mails exposed");
+  const seen = (await list(fan)).find((r) => r.id === id);
+  assert.strictEqual(seen.moi_aussi, true);
+
+  const { data: n1 } = await helper.sb.rpc("soutenir_demande", { demande: id, oui: true });
+  assert.strictEqual(n1, 2);
+  const { data: n2 } = await helper.sb.rpc("soutenir_demande", { demande: id, oui: false });
+  assert.strictEqual(n2, 1);
+  assert.match((await asker.sb.rpc("soutenir_demande", { demande: id, oui: true })).error.message, /propre demande/);
+
+  // Nobody writes the tables directly, and visitors without a profile see nothing.
+  assert.ok((await helper.sb.from("demandes").insert({ level: "lycee", classe: "x", subject: "x", kind: "examen", author_id: helper.uid })).error);
+  assert.ok((await helper.sb.from("demandes").update({ statut: "trouvee" }).eq("id", id)).error ||
+    (await admin.from("demandes").select("statut").eq("id", id).single()).data.statut === "ouverte");
+  assert.ok((await stranger.sb.rpc("demander", { level: "lycee", classe: "terminale", subject: "maths", kind: "examen", year: null })).error);
+  assert.deepStrictEqual(await list(stranger), []);
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.ok((await anon.rpc("demandes_liste")).error);
+
+  // Only the requester or a moderator withdraws.
+  const other = await ask(asker, { year: 2018 });
+  assert.ok((await helper.sb.rpc("retirer_demande", { demande: other })).error);
+  await mod.sb.rpc("retirer_demande", { demande: other });
+  assert.ok(!(await list(asker)).some((r) => r.id === other));
+  for (let y = 2010; y < 2014; y++) await ask(asker, { year: y });
+  await assert.rejects(ask(asker, { year: 2015 }), /5 demandes/);
+
+  // An upload for the request: found once a moderator publishes it, not before.
+  const { data: doc, error } = await helper.sb.from("documents")
+    .insert({ ...meta(helper), demande_id: id }).select("id").single();
+  if (error) throw error;
+  await helper.sb.storage.from("incoming").upload(`${helper.uid}/${doc.id}.pdf`, await samplePdf(1), { contentType: "application/pdf" });
+  assert.strictEqual((await helper.sb.rpc("demande_ouverte", { demande: id })).data.length, 1);
+  await helper.call("check", { docId: doc.id });
+  assert.strictEqual((await list(asker)).find((r) => r.id === id).statut, "ouverte");
+  await mod.call("publish", { docId: doc.id });
+  mine = (await list(asker)).find((r) => r.id === id);
+  assert.strictEqual(mine.statut, "trouvee");
+  assert.strictEqual(mine.document_id, doc.id);
+  assert.strictEqual((await helper.sb.rpc("demande_ouverte", { demande: id })).data.length, 0);
+  assert.match((await fan.sb.rpc("soutenir_demande", { demande: id, oui: false })).error.message, /plus ouverte/);
+});
