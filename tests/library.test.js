@@ -360,10 +360,10 @@ test("problem of the week: send a PDF solution while open, moderators pick the w
 
 test("questions and corrigés: members post under their own name, answer, and delete their own", async () => {
   const id = await upload(author, await samplePdf(1));
-  await author.call("check", { docId: id });
+  // Status set directly: this test is about the posts, not the Edge Function.
   const pending = await reader.sb.rpc("poster", { doc: id, type: "question", texte: "Trop tôt ?" });
   assert.match(pending.error?.message || "", /indisponible/, "nothing on unpublished documents");
-  await mod.call("publish", { docId: id });
+  await admin.from("documents").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id);
 
   const post = async (who, fields) => {
     const { data, error } = await who.sb.rpc("poster", { doc: id, ...fields });
@@ -405,6 +405,6 @@ test("questions and corrigés: members post under their own name, answer, and de
 
   // A taken-down subject hides its posts.
   await post(reader, { type: "question", texte: "Encore une question" });
-  await mod.call("takedown", { docId: id, reason: "Test" });
+  await admin.from("documents").update({ status: "removed" }).eq("id", id);
   assert.deepStrictEqual((await reader.sb.from("discussions").select("id").eq("document_id", id)).data, []);
 });
