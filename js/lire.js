@@ -3,6 +3,7 @@ import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/b
 import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
 import { starsText, viewsText } from "./notes.js";
 import { showDiscussions } from "./discussions.js";
+import { showShare } from "./share.js";
 import { saveCopy, getCopy, deleteCopy, clearCopies } from "./offline.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
@@ -55,6 +56,8 @@ async function openOnline() {
     status.textContent = "";
     showRating(app, x, member.id);
     showDiscussions(app, x.id, { id: member.id, isMod });
+    const what = [KINDS[x.kind], subjectLabel(x.level, x.subject), classeLabel(x.level, x.classe), x.year].filter(Boolean).join(" ");
+    showShare(document.getElementById("share"), `📚 ${what || x.title} : le sujet est gratuit sur FocusIvoire`, `lire.html?doc=${x.id}`);
     saveCopy(docId, member.id, { title: x.title, line }, blob).then(() => {
       if ("caches" in self) document.getElementById("offline-note").hidden = false;
     });

@@ -2,6 +2,7 @@
 // and for moderators the solutions received and the form for next week's problem.
 import { sb, currentUser, getProfile, esc, formatDate, errorText } from "./app.js";
 import { paragraphs, timeLeft } from "./enigme.js";
+import { showShare } from "./share.js";
 
 const MAX = 10 * 1024 * 1024;
 const $ = (id) => document.getElementById(id);
@@ -38,6 +39,9 @@ function showCurrent(p) {
   $("question").textContent = p.question;
   const people = p.participants ? ` · ${p.participants} participant${p.participants > 1 ? "s" : ""}` : "";
   $("countdown").textContent = (p.ouvert ? timeLeft(p.fin) : "Terminé") + people;
+  showShare($("share"), p.ouvert
+    ? `🧩 Problème de la semaine sur FocusIvoire : « ${p.titre} ». Tu trouves la réponse ? Envoie ta solution avant la fin !`
+    : `🧩 Problème de la semaine sur FocusIvoire : « ${p.titre} ». Découvre la solution et le gagnant !`, "probleme.html");
 }
 
 async function showParticipation(p) {
