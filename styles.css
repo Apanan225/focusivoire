@@ -228,3 +228,39 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .defi-sub{color:var(--muted);font-size:.92rem}
 .defi-top .cta{margin:0;flex:none}
 @media (max-width:640px){.defi-top{flex-wrap:wrap;gap:12px;padding:14px}.defi-ico{width:44px;height:44px;font-size:1.4rem}.defi-txt{flex-basis:calc(100% - 60px)}.defi-txt strong{font-size:1.1rem}.defi-sub{display:none}.defi-top .cta{width:100%;justify-content:center}}
+
+/* Home: BAC / BEPC countdown */
+.exams .section-head{margin-top:8px}
+.exam-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:14px}
+.exam{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.exam[hidden]{display:none}
+.exam-count{display:grid;gap:2px;margin-bottom:10px}
+.exam-label{font-weight:800;letter-spacing:.08em;color:var(--sun-2);font-size:.9rem}
+.exam-days{font-family:"Bricolage Grotesque",sans-serif;font-size:2.6rem;line-height:1;color:var(--brand)}
+.exam-rest{color:var(--muted);font-size:.95rem}
+.exam-dates{margin:0 0 10px;font-size:.95rem}
+.exam-links .tag{text-decoration:none}
+.exam-links .tag:hover{background:var(--accent);color:#fff}
+.exam-more{color:var(--muted);margin:14px 0 0}
+@media (max-width:640px){.exam-grid{grid-template-columns:1fr}.exam-days{font-size:2.1rem}}
+/* Questions et corrigés under each subject (js/discussions.js) */
+.discussions{max-width:760px;margin:34px auto 0}
+.discussions h2{margin:0 0 4px}
+.disc-form{max-width:none}
+.disc-type{margin:0;flex-wrap:wrap;border-radius:16px}
+.disc-type label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.disc-type label:has(input:checked){background:var(--accent);color:#fff}
+.disc-type input{width:auto;margin:0;accent-color:var(--sun)}
+.disc-list{display:grid;gap:12px}
+.disc{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent-2);border-radius:10px;padding:14px 16px}
+.disc.corrige{border-left-color:var(--sun-2)}
+.disc p{margin:0 0 4px}
+.disc .tag{margin:0 0 0 6px}
+.badge.corrige{background:var(--sun-2);color:#fff}
+.disc-head{font-size:.92rem}
+.disc-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px;line-height:1.55}
+.disc-replies{display:grid;gap:8px;margin:0 0 8px}
+.disc-reply{border-left:2px solid var(--border);padding:2px 0 2px 14px;margin-left:6px}
+.disc-reply .disc-text{margin:4px 0 0}
+.disc-reply-form{display:grid;gap:8px;margin-top:10px}
+.disc-reply-form .cta{justify-self:start;margin:0}
