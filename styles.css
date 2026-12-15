@@ -165,6 +165,15 @@ progress{width:100%;accent-color:var(--accent)}
 .install>div{display:grid;gap:2px;flex:1 1 220px}
 .install .cta{margin:0}
 button.link{background:none;border:0;padding:0;color:var(--sun-2,#FF9F2E);font:inherit;text-decoration:underline;cursor:pointer}
+/* Ratings and view counts */
+.sorts{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.score{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--muted);margin-top:2px}
+.score .stars,.score-line{color:var(--sun-2);font-weight:600}
+.rating p{margin:0 0 10px}
+.stars-input{display:flex;gap:4px}
+.stars-input button{font-size:2rem;line-height:1;background:none;border:0;padding:4px;cursor:pointer;color:var(--border);transition:color .12s,transform .12s}
+.stars-input button.on{color:var(--sun-2)}
+.stars-input button:hover{transform:scale(1.15)}
 /* Admin statistics */
 .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin:0 0 8px}
 .tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:grid;gap:2px}

@@ -1,5 +1,6 @@
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
+import { starsText, viewsText } from "./notes.js";
 import { saveCopy, getCopy, deleteCopy, clearCopies } from "./offline.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
@@ -50,6 +51,7 @@ async function openOnline() {
     const blob = await app.call("open", { docId });
     await render(blob);
     status.textContent = "";
+    showRating(app, x, member.id);
     saveCopy(docId, member.id, { title: x.title, line }, blob).then(() => {
       if ("caches" in self) document.getElementById("offline-note").hidden = false;
     });
@@ -72,6 +74,53 @@ async function showSaved() {
   } catch {
     status.textContent = "Impossible d'afficher la copie gardée sur ce téléphone.";
   }
+}
+
+/** Views and average under the document, and the member's own stars (not on their own upload). */
+async function showRating(app, x, memberId) {
+  const box = document.getElementById("rating");
+  const scoreEl = document.getElementById("score");
+  const vues = (x.vues || 0) + 1; // this opening is already counted on the server
+  const showScore = (nb, total) => {
+    scoreEl.textContent = [starsText(nb, total) || "Pas encore noté", viewsText(vues)].join(" · ");
+  };
+  showScore(x.notes_nb, x.notes_total);
+  box.hidden = false;
+  if (x.author_id === memberId) return;
+
+  const starsEl = document.getElementById("stars");
+  const rateStatus = document.getElementById("rate-status");
+  const { data: mine } = await app.sb.rpc("ma_note", { doc: x.id });
+  const paint = (value) => {
+    for (const b of starsEl.children) {
+      const on = Number(b.dataset.v) <= value;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(Number(b.dataset.v) === value));
+    }
+  };
+  starsEl.innerHTML = [1, 2, 3, 4, 5].map((v) =>
+    `<button type="button" role="radio" data-v="${v}" aria-label="${v} étoile${v > 1 ? "s" : ""}">★</button>`).join("");
+  let current = mine || 0;
+  paint(current);
+  if (current) rateStatus.textContent = `Votre note : ${current}/5. Vous pouvez la changer.`;
+  starsEl.addEventListener("mouseover", (e) => e.target.dataset?.v && paint(Number(e.target.dataset.v)));
+  starsEl.addEventListener("mouseleave", () => paint(current));
+  starsEl.addEventListener("click", async (e) => {
+    const v = Number(e.target.dataset?.v);
+    if (!v) return;
+    rateStatus.textContent = "Enregistrement…";
+    const { data, error } = await app.sb.rpc("noter", { doc: x.id, etoiles: v });
+    if (error) {
+      rateStatus.textContent = error.message || app.errorText(error);
+      return;
+    }
+    current = v;
+    paint(v);
+    const [{ moyenne, nb }] = data;
+    showScore(nb, Number(moyenne) * nb);
+    rateStatus.textContent = `Merci ! Votre note : ${v}/5.`;
+  });
+  document.getElementById("rate").hidden = false;
 }
 
 function showHeader(title, line) {
