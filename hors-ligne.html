@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Mes sujets hors connexion – FocusIvoire</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04261A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="FocusIvoire">
+<script src="js/pwa.js" defer></script>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="classement.html">Classement</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Mes sujets hors connexion</h1>
+<div class="note" id="offline-banner" hidden>Vous êtes hors connexion. Les sujets ci-dessous restent lisibles sans données.</div>
+<p class="lead">Chaque sujet que vous ouvrez est gardé sur ce téléphone. Vous pouvez le relire ici sans données mobiles. Il est effacé quand vous vous déconnectez.</p>
+<p class="status" id="status" role="status"></p>
+<ul class="doc-list" id="results"></ul>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="hors-ligne.html">Sujets hors connexion</a>
+</footer>
+<script type="module" src="js/hors-ligne.js"></script>
+</body>
+</html>

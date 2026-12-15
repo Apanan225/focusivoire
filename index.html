@@ -10,6 +10,11 @@
 <title>FocusIvoire – Sujets de devoirs, examens et cours en Côte d'Ivoire</title>
 <meta name="description" content="Bibliothèque gratuite d'anciens sujets en Côte d'Ivoire : devoirs, sujets du BAC, concours, prépa et université, classés par niveau et par matière.">
 <link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04261A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="FocusIvoire">
+<script src="js/pwa.js" defer></script>
 <link rel="canonical" href="https://focusivoire.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FocusIvoire">
@@ -46,6 +51,13 @@
     </form>
     <p><a class="cta big" href="#matieres">Choisir une matière</a><a class="cta ghost big" href="deposer.html">Déposer un sujet</a></p>
     <ul class="checks"><li>Lycée, concours, prépa et université</li><li>Sujets vérifiés</li><li>Sans publicité intrusive</li></ul>
+    <div class="install" id="install" hidden>
+      <img src="icons/icon-192.png" alt="" width="44" height="44">
+      <div><strong>FocusIvoire sur votre téléphone</strong>
+        <span class="small">Une icône sur l'écran d'accueil, et vos sujets lisibles même sans données.</span>
+        <span class="small ios-tip" hidden>Sur iPhone : touchez <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.</span></div>
+      <button class="cta" type="button" hidden>Installer l'application</button>
+    </div>
   </div>
   <div class="hero-art" aria-hidden="true">
     <div class="paper p1 float"><span class="k">Devoir</span><b>Mathématiques</b>Terminale D<i></i><i></i><i></i><i></i></div>
@@ -114,7 +126,7 @@
 <footer>
   <span class="flag"></span><br>
   FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
-  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a>
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="hors-ligne.html">Sujets hors connexion</a>
 </footer>
 <script type="module" src="js/app.js"></script>
 </body>
