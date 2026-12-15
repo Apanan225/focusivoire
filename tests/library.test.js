@@ -361,7 +361,7 @@ test("problem of the week: send a PDF solution while open, moderators pick the w
 test("subject requests: members ask, others join, found once a matching upload is published", async () => {
   const asker = await member("Demandeur");
   const helper = await member("Aidant");
-  const fan = await member("Fan2");
+  const fan = await member("Supporter");
   const ask = async (who, over = {}) => {
     const { data, error } = await who.sb.rpc("demander", {
       level: "lycee", classe: "terminale", subject: "maths", kind: "examen", year: 2019, details: "BAC D", ...over,
