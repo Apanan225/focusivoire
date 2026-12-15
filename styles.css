@@ -226,3 +226,18 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .defi-sub{color:var(--muted);font-size:.92rem}
 .defi-top .cta{margin:0;flex:none}
 @media (max-width:640px){.defi-top{flex-wrap:wrap;gap:12px;padding:14px}.defi-ico{width:44px;height:44px;font-size:1.4rem}.defi-txt{flex-basis:calc(100% - 60px)}.defi-txt strong{font-size:1.1rem}.defi-sub{display:none}.defi-top .cta{width:100%;justify-content:center}}
+
+/* Home: BAC / BEPC countdown */
+.exams .section-head{margin-top:8px}
+.exam-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:14px}
+.exam{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.exam[hidden]{display:none}
+.exam-count{display:grid;gap:2px;margin-bottom:10px}
+.exam-label{font-weight:800;letter-spacing:.08em;color:var(--sun-2);font-size:.9rem}
+.exam-days{font-family:"Bricolage Grotesque",sans-serif;font-size:2.6rem;line-height:1;color:var(--brand)}
+.exam-rest{color:var(--muted);font-size:.95rem}
+.exam-dates{margin:0 0 10px;font-size:.95rem}
+.exam-links .tag{text-decoration:none}
+.exam-links .tag:hover{background:var(--accent);color:#fff}
+.exam-more{color:var(--muted);margin:14px 0 0}
+@media (max-width:640px){.exam-grid{grid-template-columns:1fr}.exam-days{font-size:2.1rem}}
