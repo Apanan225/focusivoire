@@ -2,6 +2,7 @@
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs";
 import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
 import { starsText, viewsText } from "./notes.js";
+import { showDiscussions } from "./discussions.js";
 import { saveCopy, getCopy, deleteCopy, clearCopies } from "./offline.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
@@ -31,7 +32,7 @@ async function openOnline() {
       saved = null;
     }
     if (!user && saved) return showSaved();
-    const { user: member } = await app.requireProfile();
+    const { user: member, isMod } = await app.requireProfile();
 
     const { data: x, error } = validId
       ? await app.sb.from("documents").select("*").eq("id", docId).eq("status", "published").maybeSingle()
@@ -53,6 +54,7 @@ async function openOnline() {
     await render(blob);
     status.textContent = "";
     showRating(app, x, member.id);
+    showDiscussions(app, x.id, { id: member.id, isMod });
     saveCopy(docId, member.id, { title: x.title, line }, blob).then(() => {
       if ("caches" in self) document.getElementById("offline-note").hidden = false;
     });

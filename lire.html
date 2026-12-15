@@ -37,6 +37,29 @@
     <p class="small" id="rate-status" role="status"></p>
   </div>
 </section>
+<section class="discussions" id="discussions" hidden>
+  <h2>Questions et corrigés</h2>
+  <p class="small" id="disc-count"></p>
+  <form class="panel form disc-form" id="disc-form">
+    <div class="tabs disc-type" role="radiogroup" aria-label="Type de message">
+      <label><input type="radio" name="type" value="question" checked> Poser une question</label>
+      <label><input type="radio" name="type" value="corrige"> Proposer un corrigé</label>
+    </div>
+    <label>Exercice concerné <span class="small">(facultatif)</span>
+      <input name="exercice" maxlength="40" placeholder="Ex. : Exercice 2, Problème partie B"></label>
+    <label>Votre message
+      <textarea name="texte" rows="5" maxlength="4000" required></textarea></label>
+    <p class="small">Restez respectueux. Votre nom s'affiche à côté de votre message.</p>
+    <div><button class="cta" type="submit">Poser la question</button></div>
+    <p class="small" id="disc-status" role="status"></p>
+  </form>
+  <div class="tabs" id="disc-filters" role="tablist" aria-label="Afficher">
+    <button type="button" data-f="tout" aria-selected="true">Tout</button>
+    <button type="button" data-f="question" aria-selected="false">Questions</button>
+    <button type="button" data-f="corrige" aria-selected="false">Corrigés</button>
+  </div>
+  <div id="disc-list" class="disc-list"></div>
+</section>
 </main>
 <footer>
   FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires

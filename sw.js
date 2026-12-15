@@ -12,8 +12,8 @@ const PAGES = [
   "mentions-legales.html", "confidentialite.html",
   "styles.css", "logo.png", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
   "js/app.js", "js/catalog.js", "js/search.js", "js/rangs.js", "js/supabase-config.js",
-  "js/offline.js", "js/pwa.js", "js/lire.js", "js/hors-ligne.js", "js/bibliotheque.js", "js/notes.js",
-  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js", "js/statistiques.js", "js/probleme.js", "js/enigme.js", "js/accueil.js", "js/examens.js", "js/demandes.js",
+  "js/offline.js", "js/pwa.js", "js/lire.js", "js/hors-ligne.js", "js/bibliotheque.js", "js/notes.js", "js/discussions.js",
+  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js", "js/statistiques.js", "js/probleme.js", "js/enigme.js", "js/accueil.js", "js/examens.js", "js/alertes.js", "js/demandes.js",
 ];
 // The PDF reader is needed to show a saved subject offline.
 const READER = [
@@ -99,3 +99,27 @@ async function savedFirst(req) {
   if (res.ok) libs.put(req, res.clone()).catch(() => {});
   return res;
 }
+
+// Phone alerts (js/alertes.js, supabase/functions/alertes): new subjects, new problem of the week.
+self.addEventListener("push", (event) => {
+  let m = {};
+  try { m = event.data?.json() || {}; } catch { m = { body: event.data?.text() }; }
+  event.waitUntil(self.registration.showNotification(m.title || "FocusIvoire", {
+    body: m.body || "Du nouveau sur FocusIvoire.",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: m.tag,
+    data: { url: m.url || "./" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "./", self.location.href).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const same = open.find((c) => c.url === url);
+    if (same) return same.focus();
+    return self.clients.openWindow(url);
+  })());
+});
