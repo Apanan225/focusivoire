@@ -299,3 +299,61 @@ test("ratings and views: members who opened it, not the author, counted from the
   const anon = createClient(URL, ANON, { auth: { persistSession: false } });
   assert.ok((await anon.rpc("noter", { doc: id, etoiles: 5 })).error);
 });
+
+test("problem of the week: send a PDF solution while open, moderators pick the winner shown to all", async () => {
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  const hour = 3600 * 1000;
+  const { data: open } = await admin.from("problemes").insert({
+    titre: `Énigme ${run}`, enonce: "Trois élèves entrent dans une salle.", question: "Quelle couleur ?",
+    solution: "Blanc.", debut: new Date(Date.now() - hour).toISOString(), fin: new Date(Date.now() + hour).toISOString(),
+  }).select("id").single();
+  const { data: closed } = await admin.from("problemes").insert({
+    titre: `Ancienne ${run}`, enonce: "Un problème déjà terminé.", question: "Pourquoi ?",
+    solution: "Parce que.", debut: new Date(Date.now() - 9 * hour).toISOString(), fin: new Date(Date.now() - 2 * hour).toISOString(),
+  }).select("id").single();
+  const path = (who, pb) => `${who.uid}/${pb}.pdf`;
+  const send = async (who, pb, name = who.name) => {
+    const { error: e1 } = await who.sb.storage.from("solutions")
+      .upload(path(who, pb), await samplePdf(1), { contentType: "application/pdf", upsert: true });
+    const { error: e2 } = await who.sb.from("solutions").upsert(
+      { probleme_id: pb, author_id: who.uid, author_name: name, envoye_le: new Date().toISOString() },
+      { onConflict: "probleme_id,author_id" });
+    return e1 || e2;
+  };
+
+  // everyone (even signed out) sees started problems; answer and winner only once closed
+  const { data: pub, error } = await anon.rpc("problemes_publics");
+  assert.ifError(error);
+  const o = pub.find((p) => p.id === open.id);
+  assert.strictEqual(o.ouvert, true);
+  assert.strictEqual(o.solution, null);
+  assert.strictEqual(pub.find((p) => p.id === closed.id).solution, "Parce que.");
+  const { error: tbl } = await anon.from("problemes").select("solution");
+  assert.ok(tbl, "the answer table itself is not readable");
+
+  // sending: own name only, while open, members with a profile; replacing works
+  assert.ifError(await send(reader, open.id));
+  assert.ifError(await send(reader, open.id));
+  assert.ok(await send(author, open.id, "Quelqu'un d'autre"), "no other name");
+  assert.ok(await send(author, closed.id), "closed problems take no solution");
+  assert.ok(await send(stranger, open.id), "no profile, no solution");
+  const { error: peek } = await author.sb.storage.from("solutions").download(path(reader, open.id));
+  assert.ok(peek, "other members can't read a solution");
+  assert.strictEqual((await author.sb.from("solutions").select("id").eq("probleme_id", open.id)).data.length, 0);
+  const { data: file } = await mod.sb.storage.from("solutions").download(path(reader, open.id));
+  assert.ok(file, "moderators read the solutions");
+
+  // winner: moderators only; hidden while the problem is open
+  const { data: sol } = await mod.sb.from("solutions").select("id").eq("probleme_id", open.id).single();
+  const { error: notMod } = await reader.sb.rpc("choisir_gagnant", { probleme: open.id, gagnante: sol.id });
+  assert.ok(notMod, "readers can't pick the winner");
+  const { data: nom, error: e3 } = await mod.sb.rpc("choisir_gagnant", { probleme: open.id, gagnante: sol.id });
+  assert.ifError(e3);
+  assert.strictEqual(nom, "Kofi");
+  assert.strictEqual((await anon.rpc("problemes_publics")).data.find((p) => p.id === open.id).gagnant_nom, null);
+  await admin.from("problemes").update({ fin: new Date(Date.now() - 1000).toISOString(), debut: new Date(Date.now() - hour).toISOString() }).eq("id", open.id);
+  const after = (await anon.rpc("problemes_publics")).data.find((p) => p.id === open.id);
+  assert.strictEqual(after.gagnant_nom, "Kofi");
+  assert.strictEqual(after.solution, "Blanc.");
+  assert.strictEqual(after.participants, 1);
+});
