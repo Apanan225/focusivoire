@@ -8,12 +8,12 @@ const KEEP = [SHELL, LIBS, "focusivoire-sujets"];
 
 const PAGES = [
   "./", "index.html", "niveaux.html", "bibliotheque.html", "lire.html", "hors-ligne.html",
-  "classement.html", "deposer.html", "compte.html", "connexion.html", "moderation.html",
+  "classement.html", "deposer.html", "compte.html", "connexion.html", "moderation.html", "statistiques.html",
   "mentions-legales.html", "confidentialite.html",
   "styles.css", "logo.png", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
   "js/app.js", "js/catalog.js", "js/search.js", "js/rangs.js", "js/supabase-config.js",
   "js/offline.js", "js/pwa.js", "js/lire.js", "js/hors-ligne.js", "js/bibliotheque.js", "js/notes.js",
-  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js",
+  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js", "js/statistiques.js",
 ];
 // The PDF reader is needed to show a saved subject offline.
 const READER = [

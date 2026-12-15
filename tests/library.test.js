@@ -235,6 +235,22 @@ test("only an admin grants roles", async () => {
   await boss.call("set-role", { email: reader.email, role: "reader" });
 });
 
+test("statistics: admins only, with sign-ups, logins and most opened subjects", async () => {
+  const boss = await member("Patron", { role: "admin" });
+  const { data, error } = await boss.sb.rpc("statistiques");
+  if (error) throw error;
+  assert.ok(data.inscrits >= 2);
+  assert.ok(data.actifs_24h >= 1, "members who just signed in count as active");
+  assert.strictEqual(data.par_jour.length, 30);
+  assert.ok(data.derniers_inscrits.some((m) => m.nom === "Patron" && m.derniere_connexion));
+  assert.ok(Array.isArray(data.top_sujets));
+  assert.ok((await mod.sb.rpc("statistiques")).error, "moderators are refused");
+  assert.ok((await reader.sb.rpc("statistiques")).error, "readers are refused");
+  assert.ok((await stranger.sb.rpc("statistiques")).error, "no profile, refused");
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.ok((await anon.rpc("statistiques")).error, "signed-out visitors are refused");
+});
+
 test("delete-account removes the login, the profile and pending uploads", async () => {
   const leaver = await member("Partant");
   const id = await upload(leaver, await samplePdf());
