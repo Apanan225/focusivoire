@@ -13,12 +13,13 @@ export const LEVELS = {
   },
   concours: {
     label: "Concours",
-    classes: { entree: "Concours d'entrée" },
+    classes: { entree: "Concours d'entrée", troisieme: "3e", terminale: "Terminale" },
     subjects: {
       inphb: "INPHB",
       ensea: "ENSEA",
       esatic: "ESATIC",
       olympiade: "Olympiade",
+      "miss-math": "Miss Math",
     },
   },
   prepa: {
@@ -76,6 +77,7 @@ export const SUBJECT_ICONS = {
   ensea: "📊",
   esatic: "📡",
   olympiade: "🏅",
+  "miss-math": "👑",
 };
 
 export function subjectIcon(subject) {
