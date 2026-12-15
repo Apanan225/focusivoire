@@ -274,3 +274,5 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .disc-reply .disc-text{margin:4px 0 0}
 .disc-reply-form{display:grid;gap:8px;margin-top:10px}
 .disc-reply-form .cta{justify-self:start;margin:0}
+.cta.whatsapp{background:#25D366;color:#fff;box-shadow:0 6px 18px rgba(37,211,102,.35)}
+.share{margin:18px 0 6px}
