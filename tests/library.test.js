@@ -244,3 +244,42 @@ test("delete-account removes the login, the profile and pending uploads", async 
   const { data } = await admin.auth.admin.getUserById(leaver.uid);
   assert.strictEqual(data.user, null);
 });
+
+test("ratings and views: members who opened it, not the author, counted from the read log", async () => {
+  const id = await upload(author, await samplePdf(1));
+  await author.call("check", { docId: id });
+  await mod.call("publish", { docId: id });
+  const fan = await member("Fan");
+  const rate = async (who, etoiles) => {
+    const { data, error } = await who.sb.rpc("noter", { doc: id, etoiles });
+    if (error) throw new Error(error.message);
+    return data[0];
+  };
+
+  await assert.rejects(rate(reader, 5), /Ouvrez le document/, "you rate only what you opened");
+
+  await reader.call("open", { docId: id });
+  await reader.call("open", { docId: id });
+  await fan.call("open", { docId: id });
+  assert.strictEqual((await row(id)).vues, 3, "views follow the read log");
+
+  assert.deepStrictEqual(await rate(reader, 5), { moyenne: 5, nb: 1 });
+  assert.deepStrictEqual(await rate(fan, 2), { moyenne: 3.5, nb: 2 });
+  assert.deepStrictEqual(await rate(reader, 4), { moyenne: 3, nb: 2 }, "changing your rating replaces it");
+  assert.strictEqual((await reader.sb.rpc("ma_note", { doc: id })).data, 4);
+  await assert.rejects(rate(reader, 6), /entre 1 et 5/);
+  await author.call("open", { docId: id });
+  await assert.rejects(rate(author, 5), /propre document/);
+  await assert.rejects(rate(stranger, 5), /profil/);
+
+  const listed = (await reader.sb.from("documents").select("vues, notes_nb, notes_total, note_score").eq("id", id).single()).data;
+  assert.deepStrictEqual({ ...listed, note_score: Number(listed.note_score) }, { vues: 4, notes_nb: 2, notes_total: 6, note_score: 3 });
+
+  // Nobody can write the counters or see who rated what.
+  await mod.sb.from("documents").update({ vues: 999, notes_nb: 99 }).eq("id", id);
+  assert.strictEqual((await row(id)).vues, 4);
+  const { data: rows, error } = await mod.sb.from("ratings").select("*");
+  assert.ok(error || rows.length === 0, "ratings are hidden from browsers");
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.ok((await anon.rpc("noter", { doc: id, etoiles: 5 })).error);
+});
