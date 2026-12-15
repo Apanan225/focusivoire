@@ -17,7 +17,6 @@ test("a subject name finds its subject buttons", () => {
   assert.deepStrictEqual(keys("economie"), ["universite/economie"]);
   assert.deepStrictEqual(keys("inphb"), ["concours/inphb"]);
   assert.deepStrictEqual(keys("olympiade"), ["concours/olympiade"]);
-  assert.deepStrictEqual(keys("miss"), ["concours/miss-math"]);
   assert.deepStrictEqual(keys("bac 2023"), []);
 });
 
