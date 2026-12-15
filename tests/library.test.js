@@ -357,3 +357,54 @@ test("problem of the week: send a PDF solution while open, moderators pick the w
   assert.strictEqual(after.solution, "Blanc.");
   assert.strictEqual(after.participants, 1);
 });
+
+test("questions and corrigés: members post under their own name, answer, and delete their own", async () => {
+  const id = await upload(author, await samplePdf(1));
+  // Status set directly: this test is about the posts, not the Edge Function.
+  const pending = await reader.sb.rpc("poster", { doc: id, type: "question", texte: "Trop tôt ?" });
+  assert.match(pending.error?.message || "", /indisponible/, "nothing on unpublished documents");
+  await admin.from("documents").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id);
+
+  const post = async (who, fields) => {
+    const { data, error } = await who.sb.rpc("poster", { doc: id, ...fields });
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const q = await post(reader, { type: "question", texte: "  Exercice 2 : comment trouver la limite ?  ", exercice: "Exercice 2" });
+  assert.strictEqual(q.author_name, "Kofi");
+  assert.strictEqual(q.texte, "Exercice 2 : comment trouver la limite ?");
+  assert.strictEqual(q.parent_id, null);
+  const a = await post(author, { type: "reponse", texte: "Factorise par x².", parent: q.id, exercice: "ignoré" });
+  assert.strictEqual(a.parent_id, q.id);
+  assert.strictEqual(a.exercice, "");
+  const c = await post(mod, { type: "corrige", texte: "Corrigé complet…", parent: q.id });
+  assert.strictEqual(c.parent_id, null, "a corrigé is always a top-level post");
+  await assert.rejects(post(reader, { type: "reponse", texte: "Réponse à une réponse", parent: a.id }), /introuvable/);
+  await assert.rejects(post(reader, { type: "reponse", texte: "Sans parent" }), /introuvable/);
+  await assert.rejects(post(reader, { type: "question", texte: " " }), /Écrivez/);
+  await assert.rejects(post(reader, { type: "spam", texte: "Hello" }), /inconnu/);
+  await assert.rejects(post(stranger, { type: "question", texte: "Bonjour" }), /profil/);
+
+  // Members read them; no direct writes, no posting under someone else's name.
+  const { data: seen } = await reader.sb.from("discussions").select("id, type").eq("document_id", id);
+  assert.strictEqual(seen.length, 3);
+  assert.deepStrictEqual((await stranger.sb.from("discussions").select("id").eq("document_id", id)).data, []);
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.deepStrictEqual((await anon.from("discussions").select("id").eq("document_id", id)).data ?? [], []);
+  assert.ok((await reader.sb.from("discussions").insert({ document_id: id, type: "question", texte: "Direct", author_id: author.uid, author_name: "Aya Koné" })).error);
+  await reader.sb.from("discussions").update({ texte: "Modifié" }).eq("id", a.id);
+  assert.strictEqual((await admin.from("discussions").select("texte").eq("id", a.id).single()).data.texte, "Factorise par x².");
+
+  // Delete: your own (with its answers), or anything for moderators.
+  await reader.sb.from("discussions").delete().eq("id", c.id);
+  assert.ok((await admin.from("discussions").select("id").eq("id", c.id).maybeSingle()).data, "not someone else's");
+  await mod.sb.from("discussions").delete().eq("id", c.id);
+  assert.strictEqual((await admin.from("discussions").select("id").eq("id", c.id).maybeSingle()).data, null);
+  await reader.sb.from("discussions").delete().eq("id", q.id);
+  assert.deepStrictEqual((await admin.from("discussions").select("id").eq("document_id", id)).data, [], "answers go with the question");
+
+  // A taken-down subject hides its posts.
+  await post(reader, { type: "question", texte: "Encore une question" });
+  await admin.from("documents").update({ status: "removed" }).eq("id", id);
+  assert.deepStrictEqual((await reader.sb.from("discussions").select("id").eq("document_id", id)).data, []);
+});
