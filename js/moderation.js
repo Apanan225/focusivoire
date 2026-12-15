@@ -55,6 +55,7 @@ if (!isMod) {
 } else {
   document.getElementById("mod").hidden = false;
   document.getElementById("roles").hidden = role !== "admin";
+  document.getElementById("stats-link").hidden = role !== "admin";
   load().catch((err) => say(errorText(err)));
 }
 

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Statistiques – FocusIvoire</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04261A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="FocusIvoire">
+<script src="js/pwa.js" defer></script>
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="classement.html">Classement</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<h1>Statistiques</h1>
+<p class="lead">Réservé à l'administrateur. Les chiffres sont calculés à l'ouverture de la page.</p>
+<p class="status" id="status" role="status">Chargement…</p>
+<div id="stats" hidden>
+  <h2>Membres</h2>
+  <div class="tiles" id="tiles-members"></div>
+  <h2>Inscriptions des 30 derniers jours</h2>
+  <figure class="chart panel" id="chart"></figure>
+  <h2>Activité</h2>
+  <div class="tiles" id="tiles-activity"></div>
+  <h2>Sujets les plus ouverts</h2>
+  <p class="small">Depuis le début. Les sujets relus hors connexion sur le téléphone ne sont pas comptés.</p>
+  <div class="table-wrap"><table id="top" class="stack"></table></div>
+  <h2>Derniers inscrits</h2>
+  <div class="table-wrap"><table id="members" class="stack"></table></div>
+</div>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="hors-ligne.html">Sujets hors connexion</a>
+</footer>
+<script type="module" src="js/statistiques.js"></script>
+</body>
+</html>
