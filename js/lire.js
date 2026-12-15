@@ -1,9 +1,10 @@
-import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
+// "legacy" build: the default one needs very recent browsers and hangs on many phones.
+import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs";
 import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
 import { starsText, viewsText } from "./notes.js";
 import { saveCopy, getCopy, deleteCopy, clearCopies } from "./offline.js";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
 
 const status = document.getElementById("status");
 const pagesEl = document.getElementById("pages");
@@ -135,7 +136,7 @@ async function render(blob) {
     const page = await pdf.getPage(n);
     const width = Math.min(pagesEl.clientWidth || 800, 900);
     const scale = width / page.getViewport({ scale: 1 }).width;
-    const viewport = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
+    const viewport = page.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2) });
     const canvas = document.createElement("canvas");
     canvas.width = viewport.width;
     canvas.height = viewport.height;
