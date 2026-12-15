@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Problème de la semaine – FocusIvoire</title>
+<meta name="description" content="Chaque semaine, un problème de logique à résoudre. Rédigez votre solution, envoyez-la en PDF : le nom de l'auteur de la meilleure solution est affiché sur FocusIvoire.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04261A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="FocusIvoire">
+<script src="js/pwa.js" defer></script>
+<link rel="canonical" href="https://focusivoire.github.io/probleme.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FocusIvoire">
+<meta property="og:locale" content="fr_CI">
+<meta property="og:title" content="Problème de la semaine – FocusIvoire">
+<meta property="og:description" content="Un problème de logique chaque semaine. Envoyez votre solution : la meilleure est affichée sur le site avec le nom de son auteur.">
+<meta property="og:url" content="https://focusivoire.github.io/probleme.html">
+<meta property="og:image" content="https://focusivoire.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header><div class="top">
+  <a class="logo" href="index.html"><img src="logo.png" alt="Logo FocusIvoire"><span>Focus<span class="sub">Ivoire</span></span></a>
+  <nav><a href="index.html">Accueil</a><a href="niveaux.html">Niveaux</a><a href="bibliotheque.html">Bibliothèque</a><a href="deposer.html">Déposer</a><a href="classement.html">Classement</a><a href="probleme.html" aria-current="page">Problème de la semaine</a><a href="moderation.html" id="nav-moderation" hidden>Modération</a><a href="connexion.html" id="nav-account">Connexion</a></nav>
+</div></header>
+<main>
+<p class="status" id="status" role="status"></p>
+
+<article class="enigme" id="current" hidden>
+  <div class="enigme-head">
+    <span class="pill"><span class="dot"></span><span id="countdown"></span></span>
+    <span class="kicker">🧩 Problème de la semaine</span>
+    <h1 id="title"></h1>
+  </div>
+  <div class="enigme-body" id="statement"></div>
+  <div class="enigme-question"><strong>La question</strong><p id="question"></p></div>
+</article>
+
+<section id="participate" hidden>
+  <h2>Envoyez votre solution</h2>
+  <div class="grid steps steps-3">
+    <div class="card"><span class="num">1</span><h3>Rédigez sur une feuille</h3><p>Écrivez votre réponse à la main, sur une feuille propre. Expliquez chaque étape de votre raisonnement, pas seulement la réponse.</p></div>
+    <div class="card"><span class="num">2</span><h3>Scannez en PDF</h3><p>Avec <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>. Page entière, droite, nette et bien éclairée.</p></div>
+    <div class="card"><span class="num">3</span><h3>Envoyez le PDF</h3><p>Avant la fin du compte à rebours. Vous pouvez remplacer votre envoi tant que le problème est ouvert.</p></div>
+  </div>
+  <div id="mine"></div>
+  <form id="send-form" class="form panel" hidden>
+    <label>Votre solution en PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+    <label class="check"><input type="checkbox" name="name" required> <span>J'accepte que mon nom (<strong id="my-name"></strong>) soit affiché sur le site si ma solution est choisie comme la meilleure.</span></label>
+    <button class="cta sun" type="submit">Envoyer ma solution</button>
+    <progress id="progress" hidden></progress>
+  </form>
+  <p id="signin" hidden><a class="cta sun big" id="signin-link" href="connexion.html?next=probleme.html">Se connecter pour participer</a></p>
+  <p class="status" id="send-status" role="status"></p>
+  <div class="note"><strong>Comment le gagnant est choisi.</strong> À la fin de la semaine, l'équipe FocusIvoire lit toutes les solutions. La meilleure est celle qui est juste, complète et la plus clairement expliquée. Le nom de son auteur est affiché sur cette page, avec la solution du problème.</div>
+</section>
+
+<section id="closed-now" hidden></section>
+
+<section id="past" hidden>
+  <h2>🏆 Tableau d'honneur</h2>
+  <div id="past-list" class="past-list"></div>
+</section>
+
+<section id="mod" hidden>
+  <h2>Espace modérateurs</h2>
+  <p class="status" id="mod-status" role="status"></p>
+  <div id="mod-solutions"></div>
+  <h3>Publier un nouveau problème</h3>
+  <form id="new-form" class="form panel">
+    <label>Titre<input name="titre" required minlength="3" maxlength="120"></label>
+    <label>Énoncé (une ligne vide entre les paragraphes)<textarea name="enonce" required minlength="10" maxlength="4000" rows="8"></textarea></label>
+    <label>Question<textarea name="question" required minlength="3" maxlength="500" rows="2"></textarea></label>
+    <label>Solution (affichée après la clôture)<textarea name="solution" maxlength="4000" rows="6"></textarea></label>
+    <div class="review"><div class="row">
+      <label>Début<input name="debut" type="datetime-local" required></label>
+      <label>Fin<input name="fin" type="datetime-local" required></label>
+    </div></div>
+    <button class="cta" type="submit">Publier le problème</button>
+    <p class="status" id="new-status" role="status"></p>
+  </form>
+</section>
+</main>
+<footer>
+  FocusIvoire · Bibliothèque gratuite de sujets scolaires et universitaires
+  <br><a href="mentions-legales.html">Mentions légales et conditions</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="hors-ligne.html">Sujets hors connexion</a>
+</footer>
+<script type="module" src="js/probleme.js"></script>
+</body>
+</html>

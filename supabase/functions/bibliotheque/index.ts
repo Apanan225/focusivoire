@@ -201,6 +201,9 @@ async function handle(req: Request): Promise<Response> {
         await admin.storage.from("incoming").remove([`${me.id}/${d.id}.pdf`]);
         await admin.from("documents").delete().eq("id", d.id);
       }
+      // Problem-of-the-week solutions: the files here, the rows follow the profile by cascade.
+      const { data: sols } = await admin.storage.from("solutions").list(me.id, { limit: 1000 });
+      if (sols?.length) await admin.storage.from("solutions").remove(sols.map((f) => `${me.id}/${f.name}`));
       const { error } = await admin.auth.admin.deleteUser(me.id); // profile follows by cascade
       if (error) throw error;
       return json({ ok: true });

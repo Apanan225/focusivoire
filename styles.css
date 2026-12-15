@@ -196,3 +196,25 @@ button.link{background:none;border:0;padding:0;color:var(--sun-2,#FF9F2E);font:i
   .stack td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:.85rem}
   #top td:first-child{grid-column:1/-1;font-weight:700;color:var(--muted)}
 }
+/* Problem of the week */
+.enigme{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--border);background:linear-gradient(135deg,#0C5A37,#08331F 65%);padding:34px;margin:0 0 10px;box-shadow:var(--shadow)}
+.enigme::before{content:"?";position:absolute;right:-10px;top:-60px;font:800 300px/1 "Bricolage Grotesque",sans-serif;color:rgba(255,159,46,.10);pointer-events:none}
+.enigme-head{position:relative}
+.enigme-head h1{font-size:2.6rem;margin:4px 0 18px}
+.enigme-body{position:relative;background:#FDFDF8;color:#1b2b22;border-radius:14px;padding:22px 24px;font-size:1.05rem;line-height:1.65;max-width:780px;transform:rotate(-.4deg);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.enigme-body p{margin:0 0 12px}.enigme-body p:last-child{margin:0}
+.enigme-question{position:relative;max-width:780px;margin:22px 0 0;padding:16px 20px;border-radius:14px;background:linear-gradient(135deg,var(--sun),var(--sun-2));color:#fff}
+.enigme-question strong{font-family:"Bricolage Grotesque",sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem}
+.enigme-question p{margin:4px 0 0;font-size:1.15rem;font-weight:600}
+.steps-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#mine:not(:empty){margin-top:18px}
+textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%;resize:vertical}
+textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
+.winner{font-size:1.1rem;margin:8px 0;color:var(--sun-2)}
+.winner strong{color:var(--brand)}
+.past-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.answer{margin-top:8px}
+.answer summary{cursor:pointer;color:var(--sun-2);font-weight:600}
+.answer p{color:var(--muted);margin:8px 0 0}
+.band.defi{margin-top:30px;background:linear-gradient(135deg,#5a3203,#08331F 70%)}
+@media (max-width:640px){.enigme{padding:22px 16px}.enigme-head h1{font-size:1.8rem}.enigme-body{padding:16px;font-size:1rem;transform:none}.enigme::before{font-size:200px}}
