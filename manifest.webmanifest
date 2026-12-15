@@ -1,0 +1,17 @@
+{
+  "name": "FocusIvoire",
+  "short_name": "FocusIvoire",
+  "description": "Anciens sujets de devoirs, examens et concours en Côte d'Ivoire.",
+  "lang": "fr-CI",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#04261A",
+  "theme_color": "#04261A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

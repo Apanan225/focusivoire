@@ -1,6 +1,7 @@
 // Shared setup for the library pages: Supabase client, sign-in guards, small helpers.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js";
+import { clearCopies, listCopies } from "./offline.js";
 
 // On localhost the pages talk to a local Supabase (`supabase start`), with its fixed demo key.
 export const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -33,7 +34,8 @@ export async function currentUser() {
 
 export async function getProfile(user) {
   if (!user) return null;
-  const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) throw error; // no network: not the same as "no profile yet"
   return data;
 }
 
@@ -42,6 +44,11 @@ const never = () => new Promise(() => {}); // the page is navigating away
 
 /** Sends signed-out visitors to the sign-in page, then back here. */
 export async function requireUser() {
+  if (!navigator.onLine) {
+    // Without data only the subjects kept on the phone can be read.
+    location.replace("hors-ligne.html");
+    return never();
+  }
   const user = await currentUser();
   if (!user) {
     location.replace(`connexion.html?next=${encodeURIComponent(here())}`);
@@ -67,6 +74,7 @@ export function safeNext(raw, fallback = "bibliotheque.html") {
 }
 
 export async function logout() {
+  await clearCopies(); // shared phones: the next person does not see this member's subjects
   await sb.auth.signOut();
   location.href = "index.html";
 }
@@ -80,7 +88,8 @@ async function setupNav() {
     account.textContent = user ? "Mon compte" : "Connexion";
     account.href = user ? "compte.html" : "connexion.html";
   }
-  if (mod && user) mod.hidden = !["moderator", "admin"].includes((await getProfile(user))?.role);
+  if (user && (await listCopies()).some((c) => c.userId !== user.id)) await clearCopies();
+  if (mod && user) mod.hidden = !["moderator", "admin"].includes((await getProfile(user).catch(() => null))?.role);
 }
 
 /** On a phone the menu scrolls sideways: bring the current page's link into view. */
