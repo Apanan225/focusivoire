@@ -216,5 +216,13 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .answer{margin-top:8px}
 .answer summary{cursor:pointer;color:var(--sun-2);font-weight:600}
 .answer p{color:var(--muted);margin:8px 0 0}
-.band.defi{margin-top:30px;background:linear-gradient(135deg,#5a3203,#08331F 70%)}
 @media (max-width:640px){.enigme{padding:22px 16px}.enigme-head h1{font-size:1.8rem}.enigme-body{padding:16px;font-size:1rem;transform:none}.enigme::before{font-size:200px}}
+.defi-top{display:flex;align-items:center;gap:18px;margin:0 0 22px;padding:16px 20px;border-radius:18px;text-decoration:none;color:var(--brand);background:linear-gradient(120deg,#6b3a04,#0C5A37 55%,#08331F);border:1px solid rgba(255,159,46,.45);box-shadow:0 8px 26px rgba(247,127,0,.18);transition:transform .15s,border-color .15s}
+.defi-top:hover{transform:translateY(-2px);border-color:var(--sun-2)}
+.defi-ico{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.1);font-size:1.8rem}
+.defi-txt{flex:1;display:grid;gap:2px;min-width:0}
+.defi-txt .kicker{margin:0}
+.defi-txt strong{font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem;line-height:1.2}
+.defi-sub{color:var(--muted);font-size:.92rem}
+.defi-top .cta{margin:0;flex:none}
+@media (max-width:640px){.defi-top{flex-wrap:wrap;gap:12px;padding:14px}.defi-ico{width:44px;height:44px;font-size:1.4rem}.defi-txt{flex-basis:calc(100% - 60px)}.defi-txt strong{font-size:1.1rem}.defi-sub{display:none}.defi-top .cta{width:100%;justify-content:center}}
