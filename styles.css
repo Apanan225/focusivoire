@@ -241,3 +241,12 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .exam-links .tag:hover{background:var(--accent);color:#fff}
 .exam-more{color:var(--muted);margin:14px 0 0}
 @media (max-width:640px){.exam-grid{grid-template-columns:1fr}.exam-days{font-size:2.1rem}}
+
+/* Sujets demandés */
+.demande .details{color:var(--text,inherit);font-style:italic}
+.demande .wanted{font-weight:600;color:var(--sun)}
+.demande .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.demande .actions .cta{margin:0;padding:8px 14px;font-size:.9rem}
+.demande.found{border-color:var(--accent)}
+.demande.flash{border-color:var(--sun);box-shadow:0 0 0 2px rgba(247,127,0,.35)}
+.band-actions{display:flex;flex-wrap:wrap;gap:10px}
