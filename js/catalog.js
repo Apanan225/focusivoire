@@ -19,7 +19,6 @@ export const LEVELS = {
       ensea: "ENSEA",
       esatic: "ESATIC",
       olympiade: "Olympiade",
-      "miss-math": "Miss Math",
     },
   },
   prepa: {
@@ -77,7 +76,6 @@ export const SUBJECT_ICONS = {
   ensea: "📊",
   esatic: "📡",
   olympiade: "🏅",
-  "miss-math": "👑",
 };
 
 export function subjectIcon(subject) {
