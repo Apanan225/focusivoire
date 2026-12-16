@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <title>Problème de la semaine – FocusIvoire</title>
-<meta name="description" content="Chaque semaine, un problème de logique à résoudre. Rédigez votre solution, envoyez-la en PDF : le nom de l'auteur de la meilleure solution est affiché sur FocusIvoire.">
+<meta name="description" content="Chaque semaine, un problème de logique à résoudre. Rédigez votre solution, envoyez-la en PDF ou en photo : le nom de l'auteur de la meilleure solution est affiché sur FocusIvoire.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#04261A">
@@ -56,12 +56,12 @@
   <h2>Envoyez votre solution</h2>
   <div class="grid steps steps-3">
     <div class="card"><span class="num">1</span><h3>Rédigez sur une feuille</h3><p>Écrivez votre réponse à la main, sur une feuille propre. Expliquez chaque étape de votre raisonnement, pas seulement la réponse.</p></div>
-    <div class="card"><span class="num">2</span><h3>Scannez en PDF</h3><p>Avec <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>. Page entière, droite, nette et bien éclairée.</p></div>
-    <div class="card"><span class="num">3</span><h3>Envoyez le PDF</h3><p>Avant la fin du compte à rebours. Vous pouvez remplacer votre envoi tant que le problème est ouvert.</p></div>
+    <div class="card"><span class="num">2</span><h3>Scannez ou photographiez</h3><p>Un PDF avec <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>, ou une photo par page. Feuille entière, à plat, nette et bien éclairée.</p></div>
+    <div class="card"><span class="num">3</span><h3>Envoyez</h3><p>Avant la fin du compte à rebours. Vous pouvez remplacer votre envoi tant que le problème est ouvert.</p></div>
   </div>
   <div id="mine"></div>
   <form id="send-form" class="form panel" hidden>
-    <label>Votre solution en PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+    <label>Votre solution : un PDF ou des photos (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf,image/*" multiple required></label>
     <label class="check"><input type="checkbox" name="name" required> <span>J'accepte que mon nom (<strong id="my-name"></strong>) soit affiché sur le site si ma solution est choisie comme la meilleure.</span></label>
     <button class="cta sun" type="submit">Envoyer ma solution</button>
     <progress id="progress" hidden></progress>

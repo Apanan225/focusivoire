@@ -3,6 +3,7 @@
 import { sb, currentUser, getProfile, esc, formatDate, errorText } from "./app.js";
 import { paragraphs, timeLeft } from "./enigme.js";
 import { showShare } from "./share.js";
+import { isPdf, isPhoto, photosToPdf, MAX_PHOTOS } from "./photos.js";
 
 const MAX = 10 * 1024 * 1024;
 const $ = (id) => document.getElementById(id);
@@ -73,17 +74,20 @@ function showMine(mine, p) {
 
 async function send(e, p) {
   e.preventDefault();
-  const file = form.elements.file.files[0];
+  const files = [...form.elements.file.files];
   const say = (t) => { sendStatus.textContent = t; };
-  if (!file) return say("Choisissez votre fichier PDF.");
-  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-    return say("Seuls les fichiers PDF sont acceptés. Scannez votre feuille avec Google Drive ou CamScanner.");
-  }
-  if (file.size > MAX) return say("Le fichier dépasse 10 Mo.");
+  if (!files.length) return say("Choisissez votre PDF ou vos photos.");
+  const pdfs = files.filter(isPdf);
+  if (pdfs.length && files.length > 1) return say("Envoyez soit un seul PDF, soit des photos, pas les deux.");
+  if (!pdfs.length && !files.every(isPhoto)) return say("Seuls les PDF et les photos (JPG, PNG…) sont acceptés.");
+  if (!pdfs.length && files.length > MAX_PHOTOS) return say(`${MAX_PHOTOS} photos maximum.`);
+  if (pdfs.length && files[0].size > MAX) return say("Le fichier dépasse 10 Mo.");
   const button = form.querySelector("button");
   button.disabled = true;
   $("progress").hidden = false;
   try {
+    // Photos become one PDF here, so moderators open it like any other solution.
+    const file = pdfs.length ? files[0] : await photosToPdf(files, MAX, say);
     say("Envoi du fichier…");
     const { error: upErr } = await sb.storage.from("solutions")
       .upload(`${user.id}/${p.id}.pdf`, file, { contentType: "application/pdf", upsert: true });
