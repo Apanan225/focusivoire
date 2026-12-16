@@ -27,7 +27,8 @@
 <div class="note guide">
   <h2>Avant d'envoyer votre fichier</h2>
   <ul>
-    <li><strong>Scannez le document en PDF avec une application</strong>, de préférence <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>. Une simple photo n'est pas acceptée.</li>
+    <li><strong>Un PDF scanné ou des photos</strong> : scannez avec <strong>Google Drive</strong> (bouton « + » puis « Scanner ») ou <strong>CamScanner</strong>, ou prenez <strong>une photo par page</strong>. Les photos sont réunies en un seul PDF, dans l'ordre où vous les choisissez.</li>
+    <li><strong>Pour une photo</strong> : feuille à plat, vue de dessus, sans ombre ni doigts, et rien d'autre autour de la page.</li>
     <li><strong>Les écritures doivent être lisibles</strong> : page entière, bien droite, nette et bien éclairée.</li>
     <li><strong>Gommez les traces de crayon</strong>, les annotations et les brouillons avant de scanner.</li>
   </ul>
@@ -42,8 +43,9 @@
   <label>Type<select name="kind" required></select></label>
   <label>Année<input name="year" type="number" required min="1990" max="2100"></label>
   <label>Établissement<input name="school" maxlength="120"></label>
-  <label>Fichier PDF (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf" required></label>
-  <label class="check"><input type="checkbox" name="quality" required> <span>Mon fichier est scanné en PDF avec une application, les écritures sont lisibles et les traces de crayon sont gommées.</span></label>
+  <label>Fichier PDF ou photos (10 Mo maximum)<input name="file" type="file" accept="application/pdf,.pdf,image/*" multiple required></label>
+  <p class="small" id="file-info">Un PDF, ou jusqu'à 20 photos (une par page).</p>
+  <label class="check"><input type="checkbox" name="quality" required> <span>Mon document est bien cadré, les écritures sont lisibles et les traces de crayon sont gommées.</span></label>
   <label class="check"><input type="checkbox" name="rights" required> <span>J'ai le droit de partager ce document, il ne contient pas de données personnelles d'autres élèves (nom sur une copie notée, téléphone…), et j'accepte les <a href="mentions-legales.html#depot" target="_blank">conditions de dépôt</a>. Je suis seul responsable de ce que j'envoie.</span></label>
   <button class="cta" type="submit">Envoyer pour vérification</button>
   <progress id="progress" max="100" value="0" hidden></progress>
