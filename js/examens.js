@@ -1,7 +1,9 @@
-// Home page: countdown to the written ENSEA entrance exams (CAPESA 2027 calendar:
-// AS / ISE cycle long 5-6 April, ISE 7-8 April). Abidjan is on UTC all year.
+// Home page: countdown to the ENSEA AS pre-selection test (not yet announced for 2027:
+// last Saturday of February like 2026, to confirm) and the written entrance exams
+// (CAPESA 2027 calendar: AS / ISE cycle long 5-6 April, ISE 7-8 April). Abidjan is on UTC all year.
 // Update EXAMS each school year when the new calendar is published.
 const EXAMS = [
+  { id: "preselection", start: "2027-02-27T07:00:00Z", end: "2027-02-27T13:00:00Z" },
   { id: "ensea", start: "2027-04-05T08:00:00Z", end: "2027-04-08T18:00:00Z" },
 ];
 
