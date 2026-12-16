@@ -1,5 +1,6 @@
 import { sb, requireProfile, call, esc, errorText } from "./app.js";
 import { LEVELS, KINDS, subjectLabel, classeLabel } from "./catalog.js";
+import { isPdf, isPhoto, photosToPdf, MAX_PHOTOS } from "./photos.js";
 
 const MAX = 10 * 1024 * 1024;
 const form = document.getElementById("upload-form");
@@ -24,6 +25,16 @@ fillDependent();
 f.level.addEventListener("change", fillDependent);
 f.year.value = new Date().getFullYear();
 f.school.value = profile.school || "";
+
+const fileInfo = document.getElementById("file-info");
+const fileHint = fileInfo.textContent;
+f.file.addEventListener("change", () => {
+  const files = [...f.file.files];
+  const photos = files.filter(isPhoto).length;
+  fileInfo.textContent = photos > 1 ? `${photos} photos : elles feront ${photos} pages, dans cet ordre.`
+    : photos === 1 ? "1 photo : elle fera une page. Ajoutez les autres pages en les choisissant toutes ensemble."
+    : fileHint;
+});
 
 // Coming from "Sujets demandés": the form is prefilled and the request is marked found once published.
 let demandeId = null;
@@ -52,18 +63,21 @@ if (askedFor) {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const file = f.file.files[0];
-  if (!file) return say("Choisissez un fichier.");
-  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-    return say("Seuls les fichiers PDF sont acceptés.");
-  }
-  if (file.size > MAX) return say("Le fichier dépasse 10 Mo.");
+  const files = [...f.file.files];
+  if (!files.length) return say("Choisissez un fichier PDF ou des photos.");
+  const pdfs = files.filter(isPdf);
+  if (pdfs.length && files.length > 1) return say("Envoyez soit un seul PDF, soit des photos, pas les deux.");
+  if (!pdfs.length && !files.every(isPhoto)) return say("Seuls les PDF et les photos (JPG, PNG…) sont acceptés.");
+  if (!pdfs.length && files.length > MAX_PHOTOS) return say(`${MAX_PHOTOS} photos maximum par document.`);
+  if (pdfs.length && files[0].size > MAX) return say("Le fichier dépasse 10 Mo.");
 
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
   progress.hidden = false;
   progress.removeAttribute("value"); // indeterminate while sending
   try {
+    // Photos become one PDF here, so the rest is the same as for a scanned PDF.
+    const file = pdfs.length ? files[0] : await photosToPdf(files, MAX, say);
     // 1. The pending record, 2. the file under the same id, 3. the server checks it.
     const { data: doc, error } = await sb.from("documents").insert({
       title: f.title.value.trim(),
@@ -86,6 +100,7 @@ form.addEventListener("submit", async (e) => {
     say("Vérification du fichier…");
     const result = await call("check", { docId: doc.id });
     form.reset();
+    fileInfo.textContent = fileHint;
     if (!result.ok) return say(`Fichier refusé : ${result.reason}`);
     status.innerHTML = `Merci ! Votre document a été envoyé et sera vérifié avant publication.
       Suivez son statut dans <a href="compte.html">Mon compte</a>.
