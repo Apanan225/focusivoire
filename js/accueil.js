@@ -2,7 +2,8 @@
 import { sb } from "./app.js";
 import { timeLeft } from "./enigme.js";
 
-const { data } = await sb.rpc("problemes_publics").catch(() => ({ data: null }));
+// The query builder only has then(), not catch(): .catch() here used to stop this whole script.
+const { data } = await sb.rpc("problemes_publics").then((r) => r, () => ({ data: null }));
 const open = data?.find((p) => p.ouvert);
 if (open) {
   document.getElementById("defi-title").textContent = open.titre;

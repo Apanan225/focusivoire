@@ -1,5 +1,5 @@
 // Shared setup for the library pages: Supabase client, sign-in guards, small helpers.
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+import { createClient } from "./vendor/supabase.js"; // @supabase/supabase-js 2.120.0, bundled into one file
 import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js";
 import { clearCopies, listCopies } from "./offline.js";
 

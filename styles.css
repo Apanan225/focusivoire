@@ -1,10 +1,18 @@
+/* Fonts are served by the site itself (one file per family, latin): no extra connection to Google. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/bricolage.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Syne";font-style:normal;font-weight:700 800;font-display:swap;src:url(fonts/syne.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* Smooth fade between pages (Chrome, Edge, Safari 18+); pages without support open as before. */
+@view-transition{navigation:auto}
+header{view-transition-name:entete}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 :root{--brand:#F5F7F2;--bg:#04261A;--card:#08331F;--card-2:#0B3D26;--text:#F5F7F2;--muted:#A3C2B2;--accent:#00A86B;--accent-2:#00C67E;--accent-soft:#0C4A2D;--border:#18553A;--sun:#F77F00;--sun-2:#FF9F2E;--radius:14px;--shadow:0 10px 30px rgba(0,0,0,.28)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);background-image:radial-gradient(1100px 520px at 85% -10%,rgba(0,168,107,.22),transparent 60%),radial-gradient(800px 420px at -10% 20%,rgba(247,127,0,.10),transparent 60%);background-repeat:no-repeat;color:var(--text);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
 main{flex:1}
 a{color:var(--sun-2)}
-header{background:rgba(8,51,31,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:3px solid;border-image:linear-gradient(90deg,#F77F00 33.3%,#FFFFFF 33.3% 66.6%,#009E60 66.6%) 1;position:sticky;top:0;z-index:5}
+header{background:rgba(8,51,31,.97);border-bottom:3px solid;border-image:linear-gradient(90deg,#F77F00 33.3%,#FFFFFF 33.3% 66.6%,#009E60 66.6%) 1;position:sticky;top:0;z-index:5}
 .top{max-width:1100px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--brand);font-family:Syne,"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.4rem;margin-right:auto}
 .logo img{width:46px;height:46px;border-radius:12px}
