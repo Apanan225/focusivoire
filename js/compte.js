@@ -1,10 +1,13 @@
 import { sb, requireUser, getProfile, call, logout, safeNext, esc, formatDate, errorText } from "./app.js";
+import * as app from "./app.js";
 import { LEVELS, levelLabel, subjectLabel } from "./catalog.js";
+import { showTableau } from "./suivi.js";
 
 const params = new URLSearchParams(location.search);
 const status = document.getElementById("status");
 const form = document.getElementById("profile-form");
 const say = (t) => { status.textContent = t; };
+let tableauShown = false;
 
 const STATUS = {
   pending: "En attente de vérification",
@@ -51,6 +54,11 @@ form.addEventListener("submit", async (e) => {
 });
 
 async function showAccount() {
+  if (!tableauShown) {
+    tableauShown = true;
+    document.getElementById("intro").textContent = "Suivez vos révisions, et gérez votre profil et vos dépôts.";
+    showTableau(app).catch((err) => say(errorText(err)));
+  }
   document.getElementById("uploads-section").hidden = false;
   document.getElementById("danger").hidden = false;
   const { data, error } = await sb.from("documents").select("*")

@@ -4,6 +4,7 @@ import { KINDS, levelLabel, subjectLabel, classeLabel } from "./catalog.js";
 import { starsText, viewsText } from "./notes.js";
 import { showDiscussions } from "./discussions.js";
 import { showShare } from "./share.js";
+import { showMarks } from "./suivi.js";
 import { saveCopy, getCopy, deleteCopy, clearCopies } from "./offline.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
@@ -54,6 +55,7 @@ async function openOnline() {
     const blob = await app.call("open", { docId });
     await render(blob);
     status.textContent = "";
+    showMarks(app, x.id);
     showRating(app, x, member.id);
     showDiscussions(app, x.id, { id: member.id, isMod });
     const what = [KINDS[x.kind], subjectLabel(x.level, x.subject), classeLabel(x.level, x.classe), x.year].filter(Boolean).join(" ");

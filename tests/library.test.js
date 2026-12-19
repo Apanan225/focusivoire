@@ -475,3 +475,69 @@ test("subject requests: members ask, others join, found once a matching upload i
   assert.strictEqual((await helper.sb.rpc("demande_ouverte", { demande: id })).data.length, 0);
   assert.match((await fan.sb.rpc("soutenir_demande", { demande: id, oui: false })).error.message, /plus ouverte/);
 });
+
+test("personal follow-up: own marks only, published subjects, streak of days in a row", async () => {
+  const eleve = await member("Élève");
+  const autre = await member("Camarade");
+  const id = await upload(author, await samplePdf(1));
+  await author.call("check", { docId: id });
+  const suivre = async (who, quoi, oui, doc = id) => {
+    const { data, error } = await who.sb.rpc("suivre", { doc, quoi, oui });
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const mine = async (who) => (await who.sb.from("suivi").select("document_id, favori, a_faire, travaille_le")).data;
+
+  await assert.rejects(suivre(eleve, "favori", true), /indisponible/, "pending subjects can't be followed");
+  await mod.call("publish", { docId: id });
+
+  assert.strictEqual((await suivre(eleve, "favori", true)).favori, true);
+  assert.strictEqual((await suivre(eleve, "a_faire", true)).a_faire, true);
+  const done = await suivre(eleve, "travaille", true);
+  assert.ok(done.travaille_le, "worked on, with the date");
+  assert.strictEqual(done.a_faire, false, "a worked subject leaves the to-do list");
+  assert.strictEqual(done.favori, true);
+  await assert.rejects(suivre(eleve, "role", true), /inconnue/);
+  await assert.rejects(suivre(stranger, "favori", true), /profil/);
+
+  // Each member sees only their own marks; nobody writes the table directly.
+  assert.strictEqual((await mine(eleve)).length, 1);
+  assert.deepStrictEqual(await mine(autre), []);
+  assert.ok((await autre.sb.from("suivi").insert({ user_id: eleve.uid, document_id: id, favori: true })).error);
+  await autre.sb.from("suivi").update({ favori: false }).eq("user_id", eleve.uid);
+  assert.strictEqual((await mine(eleve))[0].favori, true);
+
+  // All marks off: the row goes.
+  await suivre(eleve, "favori", false);
+  await suivre(eleve, "travaille", false);
+  assert.deepStrictEqual(await mine(eleve), []);
+
+  // Streak: marking as worked counted today; opening a subject counts too.
+  const day = (delta) => new Date(Date.now() + delta * 86400000).toISOString().slice(0, 10);
+  const serie = async (who) => (await who.sb.rpc("ma_serie")).data[0];
+  let s = await serie(eleve);
+  assert.deepStrictEqual({ actuelle: s.actuelle, record: s.record, jours: s.jours }, { actuelle: 1, record: 1, jours: [day(0)] });
+  await autre.call("open", { docId: id });
+  assert.strictEqual((await serie(autre)).actuelle, 1, "opening a subject counts the day");
+
+  await admin.from("activite").insert([-1, -2, -4, -5, -6, -7, -40].map((d) => ({ user_id: eleve.uid, jour: day(d) })));
+  s = await serie(eleve);
+  assert.strictEqual(s.actuelle, 3, "today, yesterday and the day before");
+  assert.strictEqual(s.record, 4, "the 4 days in a row before the gap");
+  assert.strictEqual(s.jours.length, 7, "only the last 4 weeks are listed");
+
+  await admin.from("activite").delete().eq("user_id", eleve.uid).in("jour", [day(0)]);
+  assert.strictEqual((await serie(eleve)).actuelle, 2, "still alive until tonight when today is not done yet");
+  await admin.from("activite").delete().eq("user_id", eleve.uid).in("jour", [day(-1)]);
+  assert.strictEqual((await serie(eleve)).actuelle, 0, "broken after a missed day");
+
+  // Recently opened: your own openings only, never someone else's.
+  const recents = (await autre.sb.rpc("mes_recents", { nb: 5 })).data;
+  assert.deepStrictEqual(recents.map((r) => r.document_id), [id]);
+  assert.deepStrictEqual((await eleve.sb.rpc("mes_recents")).data, []);
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  assert.ok((await anon.rpc("ma_serie")).error);
+  assert.ok((await anon.rpc("suivre", { doc: id, quoi: "favori", oui: true })).error);
+  const { data: act, error: actErr } = await eleve.sb.from("activite").select("*");
+  assert.ok(actErr || act.length === 0, "days of revision are not readable directly");
+});

@@ -284,3 +284,38 @@ textarea:focus{outline:2px solid var(--sun);outline-offset:1px}
 .disc-reply-form .cta{justify-self:start;margin:0}
 .cta.whatsapp{background:#25D366;color:#fff;box-shadow:0 6px 18px rgba(37,211,102,.35)}
 .share{margin:18px 0 6px}
+/* Personal follow-up: marks under a subject, streak and lists in "Mon compte" */
+.suivi .suivi-marks{display:flex;flex-wrap:wrap;gap:8px}
+.suivi p.small{margin:10px 0 0;min-height:1.4em}
+.mark{font:inherit;font-weight:600;font-size:.95rem;color:var(--brand);background:rgba(255,255,255,.04);border:1px solid var(--border);padding:10px 16px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.mark:hover{border-color:var(--accent);background:var(--accent-soft)}
+.mark[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-2)}
+.mark-favori[aria-pressed="true"]{border-color:var(--sun-2);color:var(--sun-2)}
+.mark:disabled{opacity:.6;cursor:wait}
+.mark:focus-visible,.suivi-tabs button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.suivi-top{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch;margin:0 0 20px}
+.suivi-top .panel{margin:0;border-radius:var(--radius)}
+.serie{background:linear-gradient(160deg,var(--card-2),var(--card))}
+.serie-num{display:flex;align-items:baseline;gap:8px;margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;color:var(--muted);font-size:1.1rem}
+.serie-num strong{font-family:Syne,"Bricolage Grotesque",sans-serif;font-size:3rem;line-height:1;color:var(--brand)}
+.serie-feu{font-size:1.9rem;filter:grayscale(1);opacity:.45;align-self:center}
+.serie.vivante .serie-feu{filter:none;opacity:1}
+.serie.vivante .serie-num strong{color:var(--sun-2)}
+.serie-text{margin:6px 0 14px;color:var(--brand);font-weight:600}
+.calendrier{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;max-width:420px;margin:0 0 10px}
+.calendrier span{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.calendrier span.on{background:var(--accent);border-color:var(--accent-2)}
+.calendrier span.today{outline:2px solid var(--sun-2);outline-offset:1px}
+.suivi-chiffres{display:grid;gap:12px}
+.chiffre{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
+.chiffre strong{font-family:Syne,"Bricolage Grotesque",sans-serif;font-size:1.8rem;line-height:1;color:var(--brand)}
+.chiffre span{color:var(--muted);font-weight:600;order:-1}
+.suivi-tabs{flex-wrap:wrap;border-radius:18px}
+.suivi-list{display:grid;gap:10px;margin:0 0 12px}
+.suivi-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent-2);border-radius:10px;padding:12px 16px}
+.suivi-item a{font-weight:700;color:var(--brand);text-decoration:none}
+.suivi-item a:hover{color:var(--sun-2);text-decoration:underline}
+.suivi-actions{display:flex;gap:14px;flex-wrap:wrap}
+.suivi-empty{color:var(--muted);background:rgba(255,255,255,.03);border:1px dashed var(--border);border-radius:10px;padding:16px 18px;margin:0}
+@media (max-width:640px){.suivi-top{grid-template-columns:1fr}.suivi-chiffres{grid-template-columns:repeat(3,1fr);gap:8px}.chiffre{flex-direction:column;align-items:flex-start;padding:12px}.chiffre span{order:1;font-size:.85rem}.serie-num strong{font-size:2.4rem}}
+@media (prefers-reduced-motion:reduce){.mark{transition:none}}

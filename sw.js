@@ -13,7 +13,7 @@ const PAGES = [
   "styles.css", "logo.png", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
   "js/app.js", "js/catalog.js", "js/search.js", "js/rangs.js", "js/supabase-config.js",
   "js/offline.js", "js/pwa.js", "js/lire.js", "js/hors-ligne.js", "js/bibliotheque.js", "js/notes.js", "js/discussions.js",
-  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js", "js/statistiques.js", "js/probleme.js", "js/enigme.js", "js/accueil.js", "js/examens.js", "js/alertes.js", "js/demandes.js", "js/share.js", "js/photos.js",
+  "js/classement.js", "js/compte.js", "js/connexion.js", "js/deposer.js", "js/moderation.js", "js/statistiques.js", "js/probleme.js", "js/enigme.js", "js/accueil.js", "js/examens.js", "js/alertes.js", "js/demandes.js", "js/share.js", "js/photos.js", "js/suivi.js",
   "js/vendor/supabase.js", "fonts/inter.woff2", "fonts/bricolage.woff2", "fonts/syne.woff2",
 ];
 // The PDF reader is needed to show a saved subject offline.

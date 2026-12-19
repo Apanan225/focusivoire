@@ -24,6 +24,30 @@
 <main>
 <h1>Mon compte</h1>
 <p class="lead" id="intro">Ces informations servent à créer votre compte et à signer vos dépôts.</p>
+<section id="suivi-section" hidden>
+  <h2 id="suivi">Mon suivi</h2>
+  <div class="suivi-top">
+    <div class="panel serie" id="serie">
+      <p class="serie-num"><span class="serie-feu" aria-hidden="true">🔥</span><strong id="serie-n">0</strong> <span id="serie-unit">jour d'affilée</span></p>
+      <p class="serie-text" id="serie-text"></p>
+      <div class="calendrier" id="calendrier" role="img"></div>
+      <p class="small"><span id="serie-record"></span> Un jour compte quand vous ouvrez un sujet ou le marquez comme travaillé.</p>
+    </div>
+    <div class="suivi-chiffres">
+      <div class="panel chiffre"><strong id="nb-a_faire">0</strong><span>À faire</span></div>
+      <div class="panel chiffre"><strong id="nb-favoris">0</strong><span>Favoris</span></div>
+      <div class="panel chiffre"><strong id="nb-travailles">0</strong><span>Travaillés</span></div>
+    </div>
+  </div>
+  <div class="tabs suivi-tabs" id="suivi-tabs" role="tablist" aria-label="Mes listes">
+    <button type="button" role="tab" data-t="a_faire" aria-selected="true">À faire</button>
+    <button type="button" role="tab" data-t="favoris" aria-selected="false">Favoris</button>
+    <button type="button" role="tab" data-t="travailles" aria-selected="false">Travaillés</button>
+    <button type="button" role="tab" data-t="recents" aria-selected="false">Ouverts récemment</button>
+  </div>
+  <div id="suivi-list" class="suivi-list" role="tabpanel"></div>
+  <h2>Mon profil</h2>
+</section>
 <form id="profile-form" class="form panel" hidden>
   <label>Adresse e-mail<input type="email" name="email" readonly></label>
   <label>Nom affiché<input name="displayName" required minlength="2" maxlength="60" autocomplete="name"></label>
